@@ -17,7 +17,7 @@ import type { NewSurveyRequest, SurveyListItem, SurveyTemplate } from "./admin-t
 export type NewSurveySelection = string;
 
 export interface NewSurveyPageProps {
-    /** The Core-managed template library. Starters show first. */
+    /** The shared template library. Starters show first. */
     templates: SurveyTemplate[];
     /** This program's surveys, for "Copy a survey you've run". */
     surveys: SurveyListItem[];
@@ -49,10 +49,10 @@ const parse = (selection: NewSurveySelection) => {
 
 /**
  * New survey (A2), as a page in the admin shell. It merges the template library:
- * choose a survey or a quiz, then start blank, pick a Core Rewards template
- * (searchable, by category, with a question preview), or copy one this program has
- * run. Templates and copies follow the kind. The right panel names it and sets its
- * base language; Create opens the builder.
+ * choose a survey or a quiz, then start blank, pick a template (searchable, by
+ * category, each card previewing its questions), or copy one this program has run.
+ * Templates and copies follow the kind. The right panel names it and turns English
+ * and French on or off; Create opens the builder.
  */
 export const NewSurveyPage = ({ templates, surveys, onCreate, onCancel, defaultSelection, defaultKind }: NewSurveyPageProps) => {
     const [kind, setKind] = useState<SurveyKind>(() => {
@@ -73,9 +73,8 @@ export const NewSurveyPage = ({ templates, surveys, onCreate, onCancel, defaultS
     const [query, setQuery] = useState("");
     const [category, setCategory] = useState("All");
     const [name, setName] = useState<string>();
-    const [baseLocale, setBaseLocale] = useState<SurveyLocale>("en");
-    /** Undefined until the admin chooses; until then it follows the starting point. */
-    const [bilingualChoice, setBilingualChoice] = useState<boolean>();
+    /** Which languages it's offered in. English is on and French off to start; at least one stays on. */
+    const [languages, setLanguages] = useState<Record<SurveyLocale, boolean>>({ en: true, fr: false });
 
     const categories = useMemo(() => ["All", ...Array.from(new Set(ordered.map((t) => t.category)))], [ordered]);
     const shownTemplates = ordered.filter(
@@ -91,10 +90,9 @@ export const NewSurveyPage = ({ templates, surveys, onCreate, onCancel, defaultS
     // Suggest a name from the starting point until the admin types their own.
     const suggestedName = template?.title ?? (original ? `Copy of ${original.title}` : "");
     const shownName = name ?? suggestedName;
-    // Follows the starting point (a template with French, or a bilingual survey) until the admin chooses.
-    const startsBilingual = template ? template.hasFrench : original ? original.locales.length > 1 : false;
-    const bilingual = bilingualChoice ?? startsBilingual;
-    const otherName = baseLocale === "en" ? "French" : "English";
+    // Written in English unless English is off; offered in both when both are on.
+    const baseLocale: SurveyLocale = languages.en ? "en" : "fr";
+    const bilingual = languages.en && languages.fr;
     const canCreate = shownName.trim().length > 0 && (source === "blank" || !!template || !!original);
 
     /** Switching kind keeps the name and languages, and moves the selection to that kind's first template (or blank). */
@@ -125,28 +123,28 @@ export const NewSurveyPage = ({ templates, surveys, onCreate, onCancel, defaultS
         <div className="flex flex-col gap-8">
             <header className="flex flex-col gap-3">
                 <nav aria-label="Breadcrumb">
-                    <ol className="flex items-center gap-2 text-sm">
-                        <li>
+                    <ol className="flex min-w-0 items-center gap-2 text-sm">
+                        <li className="shrink-0">
                             <button
                                 type="button"
                                 onClick={onCancel}
-                                className="flex cursor-pointer items-center gap-1.5 rounded-sm font-medium text-tertiary outline-focus-ring hover:text-tertiary_hover focus-visible:outline-2 focus-visible:outline-offset-2"
+                                className="flex cursor-pointer items-center gap-1.5 rounded-sm whitespace-nowrap font-medium text-tertiary outline-focus-ring hover:text-tertiary_hover focus-visible:outline-2 focus-visible:outline-offset-2"
                             >
                                 <ArrowLeft className="size-4" aria-hidden="true" />
-                                Surveys
+                                Quizzes & Surveys
                             </button>
                         </li>
                         <li aria-hidden="true" className="text-quaternary">
                             /
                         </li>
-                        <li aria-current="page" className="font-semibold text-brand-secondary">
+                        <li aria-current="page" className="min-w-0 truncate font-semibold text-brand-secondary">
                             New {noun}
                         </li>
                     </ol>
                 </nav>
                 <div className="flex flex-col gap-1">
                     <h1 className="text-display-xs font-semibold text-primary">New {noun}</h1>
-                    <p className="text-md text-tertiary">Start blank, from a Core Rewards template, or from a {noun} you've run before.</p>
+                    <p className="text-md text-tertiary">Start blank, from a template, or from a {noun} you've run before.</p>
                 </div>
             </header>
 
@@ -194,8 +192,8 @@ export const NewSurveyPage = ({ templates, surveys, onCreate, onCancel, defaultS
                         title="Templates"
                         description={
                             kind === "quiz"
-                                ? "Written by Core Rewards. Swap in your own products; the right answers are marked for you to check."
-                                : "Written by Core Rewards and reused across programs. Most come with French already written."
+                                ? "Swap in your own products; the right answers are marked for you to check."
+                                : "Ready-made and reused across programs. Most come with French already written."
                         }
                         actions={
                             <Input
@@ -248,6 +246,7 @@ export const NewSurveyPage = ({ templates, surveys, onCreate, onCancel, defaultS
                                             </span>
                                             <span className="text-sm text-tertiary">{t.description}</span>
                                         </span>
+                                        <TemplatePreview questions={t.questions} />
                                         <span className="mt-auto text-xs text-tertiary">
                                             {t.category} · {t.questionCount} questions · About {t.minutes} min · {t.hasFrench ? "EN and FR" : "EN only"}
                                         </span>
@@ -319,13 +318,6 @@ export const NewSurveyPage = ({ templates, surveys, onCreate, onCancel, defaultS
                     }}
                     className="flex flex-col gap-5 rounded-2xl border border-secondary bg-primary p-5 shadow-xs lg:sticky lg:top-8"
                 >
-                    <div className="flex flex-col gap-3">
-                        <p className="text-xs font-semibold tracking-wide text-quaternary uppercase">Starting from</p>
-                        <SelectionSummary template={template} original={original} noun={noun} />
-                    </div>
-
-                    <hr className="border-secondary" />
-
                     <Input
                         label={`${Noun} name`}
                         isRequired
@@ -335,40 +327,19 @@ export const NewSurveyPage = ({ templates, surveys, onCreate, onCancel, defaultS
                         hint="Participants see this on the dashboard card and in the invite email."
                     />
 
-                    <RadioGroup
-                        value={baseLocale}
-                        onChange={(v) => setBaseLocale(v as SurveyLocale)}
-                        className="flex flex-col gap-2"
-                        aria-describedby="base-language-hint"
-                    >
-                        <span className="text-sm font-medium text-secondary">Base language</span>
-                        <div className="flex gap-6">
-                            {(["en", "fr"] as const).map((l) => (
-                                <Radio key={l} value={l} className="flex cursor-pointer items-center gap-2 text-sm font-medium text-secondary outline-hidden">
-                                    {({ isSelected, isFocusVisible }) => (
-                                        <>
-                                            <RadioButtonBase isSelected={isSelected} isFocusVisible={isFocusVisible} />
-                                            {l === "en" ? "English" : "French"}
-                                        </>
-                                    )}
-                                </Radio>
-                            ))}
-                        </div>
-                        <span id="base-language-hint" className="text-sm text-tertiary">
-                            You write the {noun} in this language.
-                        </span>
-                    </RadioGroup>
-
-                    <SettingToggle
-                        label={`Also offer it in ${otherName}`}
-                        hint={
-                            bilingual
-                                ? `You'll translate it in the builder. It can't be published until every string has ${otherName}.`
-                                : "You can add it later in Settings."
-                        }
-                        isSelected={bilingual}
-                        onChange={setBilingualChoice}
-                    />
+                    <fieldset className="flex flex-col gap-3">
+                        <legend className="mb-3 text-sm font-medium text-secondary">Languages</legend>
+                        {(["en", "fr"] as const).map((l) => (
+                            <SettingToggle
+                                key={l}
+                                label={l === "en" ? "English" : "French"}
+                                isSelected={languages[l]}
+                                // The last language on can't be turned off.
+                                isDisabled={languages[l] && !languages[l === "en" ? "fr" : "en"]}
+                                onChange={(on) => setLanguages((current) => ({ ...current, [l]: on }))}
+                            />
+                        ))}
+                    </fieldset>
 
                     <div className="flex flex-col gap-2">
                         <Button type="submit" size="lg" isDisabled={!canCreate}>
@@ -419,54 +390,17 @@ const OptionCard = ({ value, className, children }: { value: string; className?:
     </Radio>
 );
 
-/** What the chosen starting point contains: a template's questions, the survey being copied, or a blank survey. */
-const SelectionSummary = ({ template, original, noun }: { template?: SurveyTemplate; original?: SurveyListItem; noun: "survey" | "quiz" }) => {
-    if (template) {
-        return (
-            <div className="flex flex-col gap-3">
-                <div className="flex items-center gap-3">
-                    <FeaturedIcon icon={template.icon} color="brand" theme="light" size="sm" />
-                    <div className="flex flex-col">
-                        <span className="text-sm font-semibold text-primary">{template.title}</span>
-                        <span className="text-xs text-tertiary">
-                            {template.questionCount} questions · About {template.minutes} min · {template.hasFrench ? "EN and FR" : "EN only"}
-                        </span>
-                    </div>
-                </div>
-                <ol className="flex flex-col gap-2">
-                    {template.questions.map((q, i) => (
-                        <li key={i} className="flex gap-2 text-sm">
-                            <span className="w-4 shrink-0 text-right font-medium text-quaternary">{i + 1}</span>
-                            <span className="flex flex-col">
-                                <span className="text-secondary">{q.title}</span>
-                                <span className="text-xs text-tertiary">{q.type}</span>
-                            </span>
-                        </li>
-                    ))}
-                </ol>
-            </div>
-        );
-    }
-    if (original) {
-        return (
-            <div className="flex items-center gap-3">
-                <FeaturedIcon icon={Copy06} color="brand" theme="light" size="sm" />
-                <div className="flex flex-col">
-                    <span className="text-sm font-semibold text-primary">{original.title}</span>
-                    <span className="text-xs text-tertiary">
-                        {original.questionCount} questions · {original.locales.map((l) => l.toUpperCase()).join(" and ")} · responses not copied
-                    </span>
-                </div>
-            </div>
-        );
-    }
-    return (
-        <div className="flex items-center gap-3">
-            <FeaturedIcon icon={File06} color="brand" theme="light" size="sm" />
-            <div className="flex flex-col">
-                <span className="text-sm font-semibold text-primary">Blank {noun}</span>
-                <span className="text-xs text-tertiary">{noun === "quiz" ? "Intro and results screens" : "Intro and thank-you screens"}, no questions yet</span>
-            </div>
-        </div>
-    );
-};
+/** A template's questions, listed on its card so admins can see what's inside before choosing. */
+const TemplatePreview = ({ questions }: { questions: SurveyTemplate["questions"] }) => (
+    <ol aria-label="Questions" className="flex flex-col gap-1.5 rounded-lg bg-secondary px-3 py-2.5">
+        {questions.map((q, i) => (
+            <li key={i} className="flex gap-2 text-sm">
+                <span className="w-4 shrink-0 text-right font-medium text-quaternary">{i + 1}</span>
+                <span className="flex min-w-0 flex-col">
+                    <span className="text-secondary">{q.title}</span>
+                    <span className="text-xs text-tertiary">{q.type}</span>
+                </span>
+            </li>
+        ))}
+    </ol>
+);

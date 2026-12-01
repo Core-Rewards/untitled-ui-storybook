@@ -95,7 +95,7 @@ export const ScheduleStep = ({
     const checklist = buildChecklist(survey, translations, eligibleParticipants, now, unreviewedDrafts);
     const quiz = isQuiz(survey);
     const noun = quiz ? "quiz" : "survey";
-    const unitOf = (type: NonNullable<Survey["reward"]>["type"]) => (type === "points" ? "points" : type === "sweepstakes" ? "sweepstakes entries" : "arcade spins");
+    const unitOf = (type: NonNullable<Survey["reward"]>["type"]) => (type === "points" ? "points" : type === "sweepstakes" ? "sweepstakes entries" : "arcade tokens");
     const inviteSubject = !survey.reward
         ? quiz
             ? `${survey.title}: test what you know`

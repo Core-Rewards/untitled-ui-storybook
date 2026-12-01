@@ -57,7 +57,7 @@ const SurveyListDemo = (props: SurveyListPageProps & { onCreate: (request: NewSu
                     survey={view.survey}
                     translations={view.translations}
                     programName={props.programName}
-                    enabledRewardTypes={["points", "sweepstakes"]}
+                    enabledRewardTypes={["points", "arcade_tokens"]}
                     now={props.now}
                     onDraftTranslations={mockDraftFrench}
                     onExit={() => setView({ kind: "list" })}
@@ -140,7 +140,7 @@ const meta = {
                     "- Each row: name, status pill, dates, responses, completion rate, reward and languages. Click a name to edit a draft or scheduled survey, or see results for a live or closed one.",
                     "- The ··· menu only offers what applies: View results once there can be responses, Close now while live, Archive once it isn't live.",
                     "- **New survey** opens the New survey page, which also holds the template library. The empty state's templates open it with that template selected.",
-                    "- **Quizzes** sit in the same list with a Quiz badge and their reward rule (\"Pass: 250 points\", \"Up to 500 points\"). All / Surveys / Quizzes filters appear once the program has a quiz.",
+                    "- **Quizzes** sit in the same list with a Quiz badge and their reward rule (\"Pass: 250 points\", \"Up to 500 points\"). All / Quizzes / Surveys filters appear once the program has a quiz.",
                     "- In this story the whole admin journey is wired: **Edit** (or clicking a draft) opens the builder, **View results** (or clicking a live or closed survey) opens Results, and Create survey opens the builder. Sample content stands in for each survey's own questions.",
                 ].join("\n"),
             },

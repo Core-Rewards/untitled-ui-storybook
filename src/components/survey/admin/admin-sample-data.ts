@@ -34,7 +34,7 @@ export const adminNavItems: AppNavEntry[] = [
     { id: "issue-points", label: "Issue Points", href: "#", icon: CoinsStacked01 },
     { id: "promotions", label: "Promotions", href: "#", icon: Announcement01 },
     { id: "arcade-controls", label: "Arcade Controls", href: "#", icon: Dice5 },
-    { id: "surveys", label: "Surveys", href: "#", icon: ClipboardCheck },
+    { id: "surveys", label: "Quizzes & Surveys", href: "#", icon: ClipboardCheck },
     { id: "reporting", label: "Reporting", href: "#", icon: PieChart03 },
 ];
 
@@ -106,7 +106,7 @@ export const sampleSurveyList: SurveyListItem[] = [
         opensAt: "2027-01-05T09:00:00-05:00",
         closesAt: "2027-01-19T23:59:00-05:00",
         timezone: "America/Toronto",
-        reward: { type: "sweepstakes", amount: 1 },
+        reward: { type: "arcade_tokens", amount: 2 },
         locales: ["en"],
         updatedAt: "2026-11-19T16:40:00-05:00",
     },
@@ -172,7 +172,7 @@ export const sampleSurveyList: SurveyListItem[] = [
     },
 ];
 
-// ─── Template library (Core-managed) ─────────────────────────────────────────
+// ─── Template library (shared) ────────────────────────────────────────────────
 
 /** Survey templates. The three starters come first. */
 const surveyTemplateLibrary: SurveyTemplate[] = [

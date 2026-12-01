@@ -126,7 +126,7 @@ export const SurveyBuilder = ({
     onDraftTranslations,
     onPublish,
     programName = "the program",
-    enabledRewardTypes = ["points", "sweepstakes", "arcade_spins"],
+    enabledRewardTypes = ["points", "arcade_tokens"],
     eligibleParticipants = 1240,
     now,
     initialStep = "questions",
@@ -297,21 +297,21 @@ export const SurveyBuilder = ({
                     <div className="flex flex-wrap items-start justify-between gap-4">
                         <div className="flex min-w-0 flex-col gap-1.5">
                             <nav aria-label="Breadcrumb">
-                                <ol className="flex items-center gap-2 text-sm">
-                                    <li>
+                                <ol className="flex min-w-0 items-center gap-2 text-sm">
+                                    <li className="shrink-0">
                                         <button
                                             type="button"
                                             onClick={onExit}
-                                            className="flex cursor-pointer items-center gap-1.5 rounded-sm font-medium text-tertiary outline-focus-ring hover:text-tertiary_hover focus-visible:outline-2"
+                                            className="flex cursor-pointer items-center gap-1.5 rounded-sm whitespace-nowrap font-medium text-tertiary outline-focus-ring hover:text-tertiary_hover focus-visible:outline-2"
                                         >
                                             <ArrowLeft className="size-4" aria-hidden="true" />
-                                            Surveys
+                                            Quizzes & Surveys
                                         </button>
                                     </li>
                                     <li aria-hidden="true" className="text-quaternary">
                                         /
                                     </li>
-                                    <li aria-current="page" className="truncate font-semibold text-brand-secondary">
+                                    <li aria-current="page" className="min-w-0 truncate font-semibold text-brand-secondary">
                                         {survey.title}
                                     </li>
                                 </ol>
@@ -399,10 +399,11 @@ export const SurveyBuilder = ({
                     />
                 </header>
 
-                {/* Step body: the three-pane Questions step, the French view, or a form step */}
+                {/* Step body: the three-pane Questions step, the French view, or a form step. The Questions step has three
+                    columns from lg, each scrolling on its own; narrower, they stack and the whole area scrolls as one. */}
                 {step === "questions" && !translating ? (
-                    <div className="grid min-h-0 flex-1 grid-cols-1 lg:grid-cols-[18rem_minmax(0,1fr)_20rem] xl:grid-cols-[20rem_minmax(0,1fr)_22rem]">
-                        <aside aria-label="Outline" className="min-h-0 overflow-y-auto border-secondary bg-primary p-4 lg:border-r">
+                    <div className="grid min-h-0 flex-1 grid-cols-1 overflow-y-auto lg:grid-cols-[18rem_minmax(0,1fr)_20rem] lg:grid-rows-[minmax(0,1fr)] lg:overflow-visible xl:grid-cols-[20rem_minmax(0,1fr)_22rem]">
+                        <aside aria-label="Outline" className="border-secondary bg-primary p-4 lg:min-h-0 lg:overflow-y-auto lg:border-r">
                             {answerable > 10 && (
                                 <p className="mb-3 rounded-lg bg-secondary px-3 py-2 text-xs text-tertiary">
                                     {answerable} questions. {quiz ? "Quizzes" : "Surveys"} over 10 questions usually get fewer completions.
@@ -427,7 +428,7 @@ export const SurveyBuilder = ({
 
                         <section
                             aria-label="Preview canvas"
-                            className="flex min-h-0 flex-col items-center gap-4 overflow-y-auto bg-secondary_subtle px-4 py-5 lg:px-8"
+                            className="flex flex-col items-center gap-4 bg-secondary_subtle px-4 py-5 lg:min-h-0 lg:overflow-y-auto lg:px-8"
                         >
                             <div role="group" aria-label="Canvas size" className="flex rounded-lg bg-primary p-1 ring-1 ring-secondary ring-inset">
                                 {(["desktop", "mobile"] as const).map((f) => (
@@ -453,7 +454,8 @@ export const SurveyBuilder = ({
 
                             <div
                                 className={cx(
-                                    "relative w-full overflow-hidden rounded-2xl bg-primary shadow-sm ring-1 ring-secondary",
+                                    // shrink-0: a tall question makes the canvas scroll rather than squashing (and clipping) the card.
+                                    "relative w-full shrink-0 overflow-hidden rounded-2xl bg-primary shadow-sm ring-1 ring-secondary",
                                     frame === "desktop" ? "max-w-3xl px-14 pt-14 pb-12" : "max-w-[390px] px-6 pt-10 pb-8",
                                 )}
                             >
@@ -484,7 +486,7 @@ export const SurveyBuilder = ({
                             )}
                         </section>
 
-                        <aside aria-label="Question settings" className="flex min-h-0 flex-col border-secondary bg-primary lg:border-l">
+                        <aside aria-label="Question settings" className="flex flex-col border-secondary bg-primary lg:min-h-0 lg:border-l">
                             {selectedQuestion ? (
                                 <>
                                     <div role="tablist" aria-label="Question panel" className="flex gap-5 border-b border-secondary px-5 pt-4">
@@ -572,6 +574,8 @@ export const SurveyBuilder = ({
                                         return n;
                                     })
                                 }
+                                // Approves the drafts that have text; an emptied one stays flagged until it's filled in again.
+                                onApproveAll={() => setAiDrafts((d) => new Set([...d].filter((k) => !translations[k]?.trim())))}
                                 onDraftMissing={async () => {
                                     const missing = extractStrings(survey).filter((s) => !translations[s.key]?.trim());
                                     if (!missing.length || !onDraftTranslations) return;

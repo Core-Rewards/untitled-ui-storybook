@@ -12,7 +12,7 @@ import type { SurveysPageProps } from "./surveys-page";
 
 const phone = { viewport: { value: "phone", isRotated: false } };
 
-/** Dashboard and the Surveys & quizzes page together: "View all" opens the page. */
+/** Dashboard and the Quizzes & Surveys page together: "View all" opens the page. */
 const Demo = ({
     items,
     start,
@@ -61,7 +61,7 @@ const Demo = ({
 };
 
 const meta = {
-    title: "Survey/Participant/Surveys & quizzes",
+    title: "Survey/Participant/Quizzes & Surveys",
     component: SurveysPage,
     parameters: {
         layout: "fullscreen",
@@ -70,7 +70,7 @@ const meta = {
                 component: [
                     "Where participants find every survey and quiz, plus how the dashboard handles more than one.",
                     "",
-                    "- **Page:** a “Surveys & quizzes” nav item (with how many are open) opens tabs for **Available** (started first, then closing soonest, then the bigger reward), **Upcoming** and **Completed** (reward earned, and the score for quizzes). Items that closed before the participant took part aren't shown. All / Surveys / Quizzes filters appear once there are quizzes.",
+                    "- **Page:** a “Quizzes & Surveys” nav item (with how many are open) opens tabs for **Available** (started first, then closing soonest, then the bigger reward), **Upcoming** and **Completed** (reward earned, and the score for quizzes). Items that closed before the participant took part aren't shown. All / Quizzes / Surveys filters appear once there are quizzes.",
                     '- **Compact dashboard:** `variant="compact"` swaps the cards for one row: how many surveys and quizzes are open, how many are started, when the next closes, the points on offer, and View all.',
                     "- **Dashboard:** the most relevant item gets the full card, up to two more show as compact rows, and **View all** opens the page. With nothing open, a just-finished item (for 3 days) or the next upcoming one takes the card.",
                     "- **Quizzes:** reward wording follows the quiz's rule: “Earn 300 points” on completion, “Pass to earn 250 points”, or “Earn up to 500 points” when tiered. Quizzes can't be retaken.",

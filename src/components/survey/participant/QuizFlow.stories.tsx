@@ -35,7 +35,7 @@ const settingsFor = (rule: QuizRewardRule, reveal: QuizAnswerReveal): Partial<Qu
         : { reveal, rewardRule: rule };
 
 /**
- * Surveys & quizzes page → quiz → results → back to the page, where the quiz now
+ * Quizzes & Surveys page → quiz → results → back to the page, where the quiz now
  * sits under Completed with its score. A mock platform grades and pays once.
  */
 const QuizFlowDemo = ({ locale, reveal, rewardRule, start }: QuizFlowProps) => {

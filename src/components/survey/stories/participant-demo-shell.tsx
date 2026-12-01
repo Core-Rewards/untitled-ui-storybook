@@ -5,11 +5,11 @@ import { sampleAccountMenuItems, sampleAccountName, sampleBrand, sampleHeaderAct
 import type { AppNavEntry } from "@/components/base/app-shell/app-shell-types";
 import { useProgramBrand } from "@/components/themes/program-brands";
 
-/** The participant nav with "Surveys & quizzes" added after How to Earn, showing how many are open. */
+/** The participant nav with "Quizzes & Surveys" added after How to Earn, showing how many are open. */
 const navWithSurveys = (count: number): AppNavEntry[] => {
     const item: AppNavEntry = {
         id: "surveys",
-        label: "Surveys & quizzes",
+        label: "Quizzes & Surveys",
         href: "#",
         icon: ClipboardCheck,
         badge:
@@ -23,7 +23,7 @@ const navWithSurveys = (count: number): AppNavEntry[] => {
     return [...sampleNavItems.slice(0, at + 1), item, ...sampleNavItems.slice(at + 1)];
 };
 
-/** The participant site (Base/AppShell) with Surveys & quizzes in the nav. */
+/** The participant site (Base/AppShell) with Quizzes & Surveys in the nav. */
 export const ParticipantDemoShell = ({ children, activeId = "dashboard", available = 0 }: { children: ReactNode; activeId?: string; available?: number }) => {
     const brand = useProgramBrand();
     return (

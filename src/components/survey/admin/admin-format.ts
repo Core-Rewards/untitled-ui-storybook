@@ -19,14 +19,14 @@ export const formatDateRange = (opensAt: string, closesAt: string, timeZone: str
     return `${f.format(new Date(opensAt))} – ${f.format(new Date(closesAt))}`;
 };
 
-/** "500 points", "1 sweepstakes entry", "2 arcade spins", or "No reward". */
+/** "500 points", "1 sweepstakes entry", "2 arcade tokens", or "No reward". */
 export const formatReward = (reward?: SurveyReward) => {
     if (!reward) return "No reward";
     const n = reward.amount.toLocaleString("en-US");
     const one = reward.amount === 1;
     if (reward.type === "points") return `${n} ${one ? "point" : "points"}`;
     if (reward.type === "sweepstakes") return `${n} sweepstakes ${one ? "entry" : "entries"}`;
-    return `${n} arcade ${one ? "spin" : "spins"}`;
+    return `${n} arcade ${one ? "token" : "tokens"}`;
 };
 
 /** The list's reward cell: "500 points", or for quizzes "Pass: 250 points" / "Up to 500 points". */

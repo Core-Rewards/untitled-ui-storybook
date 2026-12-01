@@ -24,7 +24,7 @@ export interface ActionRowProps {
 
 /**
  * The compact, list version of ActionCard: one row with an icon, title and facts,
- * the reward, and a button or status line. For lists like the Surveys & quizzes
+ * the reward, and a button or status line. For lists like the Quizzes & Surveys
  * page and the dashboard's "More to do". Stacks when narrow (container query).
  */
 export const ActionRow = ({ icon: Icon, eyebrow, title, meta, badge, status = "new", action, statusLine, statusIcon, className }: ActionRowProps) => {

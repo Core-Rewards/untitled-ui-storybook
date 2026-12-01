@@ -51,7 +51,7 @@ export interface ResultsPageProps {
 const fmtDateTime = (iso?: string) =>
     iso ? new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }).format(new Date(iso)) : "";
 
-const rewardUnit = (reward?: Pick<SurveyReward, "type">) => (reward?.type === "points" ? "points" : reward?.type === "sweepstakes" ? "entries" : "spins");
+const rewardUnit = (reward?: Pick<SurveyReward, "type">) => (reward?.type === "points" ? "points" : reward?.type === "sweepstakes" ? "entries" : "tokens");
 
 const download = (filename: string, text: string) => {
     const url = URL.createObjectURL(new Blob([text], { type: "text/csv;charset=utf-8" }));
@@ -99,7 +99,7 @@ export const ResultsPage = ({ survey, responses, onExit, onEditSurvey, onExport,
         locales.map((l) => l.toUpperCase()).join(" and "),
     ].filter(Boolean);
 
-    const rewardLabel = survey.reward?.type === "points" ? "Points issued" : survey.reward?.type === "sweepstakes" ? "Entries issued" : "Spins issued";
+    const rewardLabel = survey.reward?.type === "points" ? "Points issued" : survey.reward?.type === "sweepstakes" ? "Entries issued" : "Tokens issued";
     const ordered = useMemo(() => [...shown].sort((a, b) => b.number - a.number), [shown]);
     const openIndex = ordered.findIndex((r) => r.number === openNumber);
     const open = openIndex >= 0 ? ordered[openIndex] : undefined;
@@ -184,10 +184,10 @@ export const ResultsPage = ({ survey, responses, onExit, onEditSurvey, onExport,
                     <button
                         type="button"
                         onClick={onExit}
-                        className="flex cursor-pointer items-center gap-1.5 self-start rounded-sm text-sm font-medium text-tertiary outline-focus-ring hover:text-tertiary_hover focus-visible:outline-2"
+                        className="flex cursor-pointer items-center gap-1.5 self-start rounded-sm text-sm whitespace-nowrap font-medium text-tertiary outline-focus-ring hover:text-tertiary_hover focus-visible:outline-2"
                     >
                         <ArrowLeft className="size-4" aria-hidden="true" />
-                        Surveys
+                        Quizzes & Surveys
                     </button>
                     <div className="flex flex-wrap items-center gap-3">
                         <h1 className="text-display-xs font-semibold text-primary">{survey.title}</h1>

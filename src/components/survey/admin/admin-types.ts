@@ -33,7 +33,7 @@ export interface SurveyListItem {
 /** Row actions in the ··· menu. Which ones show depends on the survey's status. */
 export type SurveyRowAction = "edit" | "preview" | "results" | "duplicate" | "close" | "archive";
 
-/** A Core-managed starter template (shown in the empty state, template library and New survey modal). */
+/** A shared starter template (shown in the empty state, template library and New survey modal). */
 export interface SurveyTemplate {
     id: string;
     /** Defaults to "survey". Quiz templates come with correct answers marked for the admin to check. */

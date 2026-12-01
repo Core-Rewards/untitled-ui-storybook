@@ -43,7 +43,7 @@ const meta = {
         onStepChange: fn(),
         onDraftTranslations: mockDraftFrench,
         onPublish: fn(),
-        enabledRewardTypes: ["points", "sweepstakes"],
+        enabledRewardTypes: ["points", "arcade_tokens"],
         eligibleParticipants: 1240,
         now: ADMIN_NOW,
     },
@@ -75,7 +75,7 @@ export const French: Story = { name: "French translation", args: { initialView: 
 /** A6: anonymity, intro, thank-you and dashboard card, with the participant preview. */
 export const Settings: Story = { args: { initialStep: "settings" } };
 
-/** A7: reward type (arcade spins aren't enabled for this program), amount and maximum cost. */
+/** A7: reward type (sweepstakes entries are coming soon), amount and maximum cost. */
 export const Reward: Story = { args: { initialStep: "reward" } };
 
 /** A8 with French incomplete: the checklist blocks Publish and links to the French view. */

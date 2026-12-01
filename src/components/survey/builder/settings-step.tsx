@@ -8,7 +8,7 @@ import { cx } from "@/utils/cx";
 import { DEFAULT_QUIZ_SETTINGS, isQuiz, revealOf, scoredQuestions } from "../quiz-logic";
 import { countAnswerable, estimateMinutes } from "../survey-logic";
 import type { QuizAnswerReveal, QuizSettings, Survey, SurveyAnonymity, ThankYouDestination } from "../survey-types";
-import { LANGUAGE_NAMES, otherLocale, secondLocaleOf, setSecondLocale } from "./builder-model";
+import { LANGUAGE_NAMES, secondLocaleOf, setSecondLocale } from "./builder-model";
 import { ParticipantPreview } from "./participant-preview";
 import { NumberField, SelectField, SettingToggle, TextField } from "./settings-fields";
 import { StepCard, StepLayout } from "./step-layout";
@@ -175,22 +175,20 @@ export const SettingsStep = ({ survey, onChange, onBack, onNext }: SettingsStepP
 
             <StepCard
                 title="Languages"
-
                 description={`Written in ${LANGUAGE_NAMES[survey.locale]}. Participants see the language set on their profile.`}
             >
-                <SettingToggle
-                    label={`Also offer it in ${LANGUAGE_NAMES[otherLocale(survey.locale)]}`}
-
-                    hint={
-                        second
-                            ? `Every string needs ${LANGUAGE_NAMES[second]} before you can publish. Use the ${second.toUpperCase()} switch at the top to translate.`
-                            : `Off: ${LANGUAGE_NAMES[otherLocale(survey.locale)]}-speaking participants see the ${LANGUAGE_NAMES[survey.locale]} ${noun}. Any translations you've written are kept.`
-                    }
-
-                    isSelected={!!second}
-
-                    onChange={(on) => onChange(setSecondLocale(survey, on))}
-                />
+                <div className="flex flex-col gap-3">
+                    {(["en", "fr"] as const).map((l) => (
+                        <SettingToggle
+                            key={l}
+                            label={LANGUAGE_NAMES[l]}
+                            isSelected={l === survey.locale || l === second}
+                            // The language it's written in stays on; the other one turns translation on or off.
+                            isDisabled={l === survey.locale}
+                            onChange={(on) => onChange(setSecondLocale(survey, on))}
+                        />
+                    ))}
+                </div>
             </StepCard>
 
             <StepCard
@@ -224,6 +222,8 @@ export const SettingsStep = ({ survey, onChange, onBack, onNext }: SettingsStepP
                             </Button>
                         </FileTrigger>
                     )}
+                    {/* The intro crops to 16:9 on phones and about 9:8 beside the text on wider screens, so a 6:5 image covers both. */}
+                    <span className="text-sm text-tertiary">Recommended size: 1200 × 1000 px. JPG, PNG or WebP. Keep the subject centered; phones crop it wider.</span>
                     {intro.imageSrc && (
                         <TextField
                             label="Image description"
@@ -250,6 +250,8 @@ export const SettingsStep = ({ survey, onChange, onBack, onNext }: SettingsStepP
                         options={DESTINATIONS}
                         onChange={(destination) =>
                             setThanks({
+                                // A "Back to dashboard" button beside one that already goes to the dashboard would show it twice.
+                                ...(destination === "dashboard" && { secondaryAction: undefined }),
                                 primaryAction: {
                                     ...thankYou.primaryAction,
                                     destination,
@@ -279,7 +281,9 @@ export const SettingsStep = ({ survey, onChange, onBack, onNext }: SettingsStepP
                 )}
                 <SettingToggle
                     label="Also show “Back to dashboard”"
-                    isSelected={!!thankYou.secondaryAction}
+                    hint={thankYou.primaryAction.destination === "dashboard" ? "The button already goes to the dashboard." : undefined}
+                    isSelected={!!thankYou.secondaryAction && thankYou.primaryAction.destination !== "dashboard"}
+                    isDisabled={thankYou.primaryAction.destination === "dashboard"}
                     onChange={(on) => setThanks({ secondaryAction: on ? { label: "Back to dashboard", destination: "dashboard" } : undefined })}
                 />
             </StepCard>

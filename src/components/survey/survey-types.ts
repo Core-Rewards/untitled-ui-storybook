@@ -15,7 +15,7 @@ export type SurveyAnonymity = "anonymous" | "identified";
 
 // ─── Rewards ─────────────────────────────────────────────────────────────────
 
-export type SurveyRewardType = "points" | "sweepstakes" | "arcade_spins";
+export type SurveyRewardType = "points" | "sweepstakes" | "arcade_tokens";
 
 export interface SurveyReward {
     type: SurveyRewardType;
