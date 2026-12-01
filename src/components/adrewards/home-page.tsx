@@ -37,7 +37,7 @@ export interface AdRewardsHomePageProps {
     /** Today, for the promotion countdowns. Defaults to the current date. */
     now?: Date;
     onSignOut?: () => void;
-    /** Design version of the supplier logo globe. */
+    /** Design version of the supplier logo globe. Defaults to B, which adds AD Rewards tiles only when there are fewer than 16 suppliers. */
     supplierGlobeVersion?: SupplierSphereVersion;
 }
 
@@ -47,7 +47,7 @@ export interface AdRewardsHomePageProps {
  * notifications drawer, the Question of the Week and the scratch-off code
  * field all work.
  */
-export const AdRewardsHomePage: FC<AdRewardsHomePageProps> = ({ now, onSignOut = () => {}, supplierGlobeVersion = "default" }) => {
+export const AdRewardsHomePage: FC<AdRewardsHomePageProps> = ({ now, onSignOut = () => {}, supplierGlobeVersion = "B" }) => {
     const [notifications, setNotifications] = useState<AppNotification[]>(initialNotifications);
     const [isNotificationsOpen, setNotificationsOpen] = useState(false);
     const [answer, setAnswer] = useState<QuizAnswer | null>(null);
