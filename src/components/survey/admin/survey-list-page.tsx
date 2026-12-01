@@ -54,8 +54,8 @@ type KindFilter = "all" | SurveyKind;
 
 const KIND_FILTERS: { id: KindFilter; label: string }[] = [
     { id: "all", label: "All" },
-    { id: "survey", label: "Surveys" },
     { id: "quiz", label: "Quizzes" },
+    { id: "survey", label: "Surveys" },
 ];
 
 /**
@@ -187,7 +187,7 @@ export const SurveyListPage = ({
         <div className="flex flex-col gap-6">
             <header className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                 <div className="flex flex-col gap-1">
-                    <h1 className="text-display-xs font-semibold text-primary">Surveys</h1>
+                    <h1 className="text-display-xs font-semibold text-primary">Quizzes & Surveys</h1>
                     <p className="text-md text-tertiary">
                         Collect feedback from {programName} participants{hasQuizzes ? ", test what they know," : ""} and reward them for taking part.
                     </p>
@@ -285,8 +285,8 @@ const EmptyState = ({
             <div className="flex flex-col gap-1">
                 <h2 className="text-lg font-semibold text-primary">Ask participants what they think</h2>
                 <p className="text-md text-tertiary">
-                    Build a short survey, reward people for finishing it, and see the results here. Start from a template written by Core Rewards, with French
-                    included, or start blank.
+                    Build a short survey, reward people for finishing it, and see the results here. Start from a template, with French included, or start
+                    blank.
                 </p>
             </div>
         </div>

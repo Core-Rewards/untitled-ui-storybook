@@ -115,7 +115,7 @@ export interface SurveyCopy {
     quizClosedBody: (date: string) => string;
     quizAlreadyDoneTitle: string;
     quizAlreadyDoneBody: string;
-    // Surveys & quizzes page
+    // Quizzes & Surveys page
     hubTitle: string;
     hubIntro: string;
     tabAvailable: string;
@@ -151,11 +151,11 @@ const rewardNoun = (reward: SurveyReward, locale: SurveyLocale) => {
     if (locale === "fr") {
         if (reward.type === "points") return one ? "point" : "points";
         if (reward.type === "sweepstakes") return one ? "participation au tirage" : "participations au tirage";
-        return one ? "tour d'arcade" : "tours d'arcade";
+        return one ? "jeton d'arcade" : "jetons d'arcade";
     }
     if (reward.type === "points") return one ? "point" : "points";
     if (reward.type === "sweepstakes") return one ? "sweepstakes entry" : "sweepstakes entries";
-    return one ? "arcade spin" : "arcade spins";
+    return one ? "arcade token" : "arcade tokens";
 };
 
 const en: SurveyCopy = {
@@ -183,7 +183,7 @@ const en: SurveyCopy = {
     identifiedBody: "The program team can see who gave each answer.",
     earn: (r) => `Earn ${nf("en").format(r.amount)} ${rewardNoun(r, "en")}`,
     rewardAdded: (r) => `+${nf("en").format(r.amount)} ${rewardNoun(r, "en")}`,
-    rewardDestination: (r) => (r.type === "arcade_spins" ? "ready in the Rewards Arcade" : "added to your account"),
+    rewardDestination: (r) => (r.type === "arcade_tokens" ? "ready in the Rewards Arcade" : "added to your account"),
     newSurvey: "New survey",
     surveyInProgress: "Survey in progress",
     surveyCompleted: "Survey completed",
@@ -276,7 +276,7 @@ const en: SurveyCopy = {
     quizClosedBody: (d) => `This quiz closed on ${d}. Thanks for your interest.`,
     quizAlreadyDoneTitle: "You've already taken this quiz",
     quizAlreadyDoneBody: "Quizzes can only be taken once.",
-    hubTitle: "Surveys & quizzes",
+    hubTitle: "Quizzes & Surveys",
     hubIntro: "Share your feedback and test what you know. Rewards are added the moment you finish.",
     tabAvailable: "Available",
     tabUpcoming: "Upcoming",
@@ -330,7 +330,7 @@ const fr: SurveyCopy = {
     identifiedBody: "L'équipe du programme peut voir qui a donné chaque réponse.",
     earn: (r) => `Gagnez ${nf("fr").format(r.amount)} ${rewardNoun(r, "fr")}`,
     rewardAdded: (r) => `+${nf("fr").format(r.amount)} ${rewardNoun(r, "fr")}`,
-    rewardDestination: (r) => (r.type === "arcade_spins" ? "prêts dans l'Arcade Récompenses" : "ajoutés à votre compte"),
+    rewardDestination: (r) => (r.type === "arcade_tokens" ? "prêts dans l'Arcade Récompenses" : "ajoutés à votre compte"),
     newSurvey: "Nouveau sondage",
     surveyInProgress: "Sondage en cours",
     surveyCompleted: "Sondage terminé",
@@ -423,7 +423,7 @@ const fr: SurveyCopy = {
     quizClosedBody: (d) => `Ce quiz a pris fin le ${d}. Merci de votre intérêt.`,
     quizAlreadyDoneTitle: "Vous avez déjà fait ce quiz",
     quizAlreadyDoneBody: "Un quiz ne peut être fait qu'une seule fois.",
-    hubTitle: "Sondages et quiz",
+    hubTitle: "Quiz et sondages",
     hubIntro: "Donnez votre avis et testez vos connaissances. Les récompenses sont ajoutées dès que vous terminez.",
     tabAvailable: "Disponibles",
     tabUpcoming: "À venir",

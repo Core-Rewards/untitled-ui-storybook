@@ -32,7 +32,7 @@ export const sortAvailable = (items: ActivityItem[], now: Date) =>
         return (b.survey.reward?.amount ?? 0) - (a.survey.reward?.amount ?? 0);
     });
 
-/** Groups for the Surveys & quizzes page. Missed items (closed before you finished) aren't shown. */
+/** Groups for the Quizzes & Surveys page. Missed items (closed before you finished) aren't shown. */
 export const groupActivities = (items: ActivityItem[], now: Date) => {
     const by = (s: ActivityStatus[]) => items.filter((i) => s.includes(activityStatus(i, now)));
     return {

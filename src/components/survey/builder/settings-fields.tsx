@@ -10,11 +10,13 @@ export const SettingToggle = ({
     label,
     hint,
     isSelected,
+    isDisabled,
     onChange,
 }: {
     label: string;
     hint?: ReactNode;
     isSelected: boolean;
+    isDisabled?: boolean;
     onChange: (v: boolean) => void;
 }) => (
     <div className="flex items-start justify-between gap-4">
@@ -22,7 +24,7 @@ export const SettingToggle = ({
             <span className="text-sm font-medium text-secondary">{label}</span>
             {hint && <span className="text-sm text-tertiary">{hint}</span>}
         </div>
-        <Toggle aria-label={label} size="sm" isSelected={isSelected} onChange={onChange} />
+        <Toggle aria-label={label} size="sm" isSelected={isSelected} isDisabled={isDisabled} onChange={onChange} />
     </div>
 );
 

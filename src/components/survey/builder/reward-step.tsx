@@ -28,8 +28,11 @@ export interface RewardStepProps {
 const TYPES: Record<SurveyRewardType, { title: string; body: string; unit: string; defaultAmount: number }> = {
     points: { title: "Points", body: "Added to their balance", unit: "points", defaultAmount: 500 },
     sweepstakes: { title: "Sweepstakes entry", body: "Into a drawing you choose", unit: "entries", defaultAmount: 1 },
-    arcade_spins: { title: "Arcade spins", body: "Plays in the Rewards Arcade", unit: "spins", defaultAmount: 2 },
+    arcade_tokens: { title: "Arcade tokens", body: "To play in the Rewards Arcade", unit: "tokens", defaultAmount: 2 },
 };
+
+/** Types that show but can't be picked yet. Sweepstakes waits on the drawing and winners flow. */
+const COMING_SOON: SurveyRewardType[] = ["sweepstakes"];
 
 /** A rough guide by survey length, shown next to the amount. */
 const suggestion = (type: SurveyRewardType, minutes: number) =>
@@ -37,7 +40,7 @@ const suggestion = (type: SurveyRewardType, minutes: number) =>
         ? `Suggested: ${minutes <= 2 ? "250 to 500" : "500 to 1,000"} for a ${minutes}-minute survey`
         : type === "sweepstakes"
           ? "Most programs give 1 entry"
-          : "1 to 3 spins is typical";
+          : "1 to 3 tokens is typical";
 
 const RULES: { id: QuizRewardRule; title: string; body: (passMark: number) => string }[] = [
     { id: "completion", title: "On completion", body: () => "Everyone who finishes, whatever their score." },
@@ -52,9 +55,11 @@ const RULES: { id: QuizRewardRule; title: string; body: (passMark: number) => st
  * reward is paid: on completion, on passing, or in tiers by score.
  */
 export const RewardStep = ({ survey, onChange, programName, enabledRewardTypes, eligibleParticipants, onBack, onNext }: RewardStepProps) => {
+    const isAvailable = (t: SurveyRewardType) => enabledRewardTypes.includes(t) && !COMING_SOON.includes(t);
+    const firstAvailable = enabledRewardTypes.find(isAvailable) ?? "points";
     // Remember the last reward while it's switched off, so turning it back on restores it.
     const lastReward = useRef<SurveyReward>(
-        survey.reward ?? { type: enabledRewardTypes[0] ?? "points", amount: TYPES[enabledRewardTypes[0] ?? "points"].defaultAmount },
+        survey.reward ?? { type: firstAvailable, amount: TYPES[firstAvailable].defaultAmount },
     );
     useEffect(() => {
         if (survey.reward) lastReward.current = survey.reward;
@@ -123,7 +128,7 @@ export const RewardStep = ({ survey, onChange, programName, enabledRewardTypes, 
                             <span className="text-sm font-medium text-secondary">Reward type (enabled for {programName})</span>
                             <div className="grid gap-3 sm:grid-cols-3">
                                 {(Object.keys(TYPES) as SurveyRewardType[]).map((t) => {
-                                    const enabled = enabledRewardTypes.includes(t);
+                                    const enabled = isAvailable(t);
                                     const Icon = rewardIcons[t];
                                     return (
                                         <Radio
@@ -151,7 +156,7 @@ export const RewardStep = ({ survey, onChange, programName, enabledRewardTypes, 
                                                         <Icon className="size-4 text-fg-quaternary" aria-hidden="true" />
                                                         {TYPES[t].title}
                                                     </span>
-                                                    <span className="text-sm text-tertiary">{enabled ? TYPES[t].body : "Not enabled for this program"}</span>
+                                                    <span className="text-sm text-tertiary">{enabled ? TYPES[t].body : COMING_SOON.includes(t) ? "Coming soon" : "Not enabled for this program"}</span>
                                                 </>
                                             )}
                                         </Radio>
@@ -195,7 +200,7 @@ export const RewardStep = ({ survey, onChange, programName, enabledRewardTypes, 
                             <div className="grid items-end gap-3 sm:grid-cols-[12rem_1fr]">
                                 <NumberField
                                     key={reward.type}
-                                    label={`${reward.type === "points" ? "Points" : reward.type === "sweepstakes" ? "Entries" : "Spins"} ${
+                                    label={`${reward.type === "points" ? "Points" : reward.type === "sweepstakes" ? "Entries" : "Tokens"} ${
                                         quiz && rule === "pass" ? "for passing" : "per completion"
                                     }`}
                                     min={0}

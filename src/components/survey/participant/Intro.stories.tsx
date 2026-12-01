@@ -46,10 +46,10 @@ export const DesktopWithImage: Story = { name: "Desktop, with image", args: { su
 /** Identified surveys say answers are linked to the account. */
 export const Identified: Story = { globals: phone, args: { survey: getSatisfactionSurvey("en", { anonymity: "identified" }) } };
 
-export const ArcadeSpinsReward: Story = {
-    name: "Arcade spins reward",
+export const ArcadeTokensReward: Story = {
+    name: "Arcade tokens reward",
     globals: phone,
-    args: { survey: getSatisfactionSurvey("en", { reward: { type: "arcade_spins", amount: 2 } }) },
+    args: { survey: getSatisfactionSurvey("en", { reward: { type: "arcade_tokens", amount: 2 } }) },
 };
 
 export const NoReward: Story = { name: "No reward", globals: phone, args: { survey: getSatisfactionSurvey("en", { reward: undefined }) } };

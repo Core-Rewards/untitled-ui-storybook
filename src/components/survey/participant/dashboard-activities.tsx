@@ -14,7 +14,7 @@ import { SurveyDashboardCard } from "./survey-dashboard-card";
 export interface DashboardActivitiesProps {
     items: ActivityItem[];
     onOpen: (item: ActivityItem, mode: "start" | "resume") => void;
-    /** Opens the Surveys & quizzes page. */
+    /** Opens the Quizzes & Surveys page. */
     onViewAll: () => void;
     locale?: SurveyLocale;
     /** Rows under the featured card. Defaults to 2. */

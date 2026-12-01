@@ -18,6 +18,8 @@ export interface TranslationViewProps {
     onChange: (key: string, text: string) => void;
     /** Mark an AI draft as reviewed without editing it. */
     onApprove: (key: string) => void;
+    /** Mark every filled-in AI draft as reviewed at once. */
+    onApproveAll: () => void;
     /** Fill every missing string with an AI draft for review. */
     onDraftMissing: () => Promise<void> | void;
 }
@@ -29,13 +31,15 @@ export interface TranslationViewProps {
  * The survey can't be published until every string is translated. AI
  * drafts are marked Review until a person edits or approves them.
  */
-export const TranslationView = ({ survey, locale, translations, aiDrafts, onChange, onApprove, onDraftMissing }: TranslationViewProps) => {
+export const TranslationView = ({ survey, locale, translations, aiDrafts, onChange, onApprove, onApproveAll, onDraftMissing }: TranslationViewProps) => {
     const name = LANGUAGE_NAMES[locale];
     const [missingOnly, setMissingOnly] = useState(false);
     const [drafting, setDrafting] = useState(false);
     const strings = extractStrings(survey);
     const done = strings.filter((s) => translations[s.key]?.trim()).length;
     const missing = strings.length - done;
+    // Only drafts that still have text can be approved; one someone cleared is just missing.
+    const reviewable = [...aiDrafts].filter((k) => translations[k]?.trim()).length;
     const shown = missingOnly ? strings.filter((s) => !translations[s.key]?.trim() || aiDrafts.has(s.key)) : strings;
 
     return (
@@ -59,28 +63,36 @@ export const TranslationView = ({ survey, locale, translations, aiDrafts, onChan
                         {missing
                             ? `The survey can't be published until every ${name} string is filled in.`
                             : `Every string has ${name}. Review any AI drafts before publishing.`}
-                        {aiDrafts.size > 0 && ` ${aiDrafts.size} AI ${aiDrafts.size === 1 ? "draft needs" : "drafts need"} review.`}
+                        {reviewable > 0 && ` ${reviewable} AI ${reviewable === 1 ? "draft needs" : "drafts need"} review.`}
                     </p>
                 </div>
-                <div className="flex flex-wrap items-center gap-4">
+                {/* Buttons side by side, with the filter underneath. */}
+                <div className="flex shrink-0 flex-col items-start gap-3 sm:items-end">
+                    <div className="flex flex-wrap gap-3 sm:justify-end">
+                        <Button
+                            color="secondary"
+                            size="md"
+                            iconLeading={Stars02}
+                            isDisabled={missing === 0}
+                            isLoading={drafting}
+                            showTextWhileLoading
+                            onClick={async () => {
+                                setDrafting(true);
+                                await onDraftMissing();
+                                setDrafting(false);
+                            }}
+                        >
+                            Draft missing with AI
+                        </Button>
+                        {reviewable > 0 && (
+                            <Button color="primary" size="md" iconLeading={Check} onClick={onApproveAll}>
+                                Approve all ({reviewable})
+                            </Button>
+                        )}
+                    </div>
                     <Checkbox isSelected={missingOnly} onChange={setMissingOnly}>
                         Show missing and unreviewed only
                     </Checkbox>
-                    <Button
-                        color="secondary"
-                        size="md"
-                        iconLeading={Stars02}
-                        isDisabled={missing === 0}
-                        isLoading={drafting}
-                        showTextWhileLoading
-                        onClick={async () => {
-                            setDrafting(true);
-                            await onDraftMissing();
-                            setDrafting(false);
-                        }}
-                    >
-                        Draft missing with AI
-                    </Button>
                 </div>
             </section>
 

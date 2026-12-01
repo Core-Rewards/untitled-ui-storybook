@@ -16,7 +16,7 @@ const meta = {
         docs: {
             description: {
                 component:
-                    "Thank-you with the reward already credited (P7 / D5). A short check animation and count-up, both skipped for reduced motion. No new-balance line, per the handoff. Sweepstakes entries and arcade spins use the same pattern with their own icon.",
+                    "Thank-you with the reward already credited (P7 / D5). A short check animation and count-up, both skipped for reduced motion. No new-balance line, per the handoff. Sweepstakes entries and arcade tokens use the same pattern with their own icon.",
             },
         },
     },
@@ -44,7 +44,7 @@ export const Desktop: Story = {};
 
 export const Sweepstakes: Story = { globals: phone, args: { reward: { type: "sweepstakes", amount: 3 } } };
 
-export const ArcadeSpins: Story = { name: "Arcade spins", globals: phone, args: { reward: { type: "arcade_spins", amount: 2 } } };
+export const ArcadeTokens: Story = { name: "Arcade tokens", globals: phone, args: { reward: { type: "arcade_tokens", amount: 2 } } };
 
 export const NoReward: Story = { name: "No reward", globals: phone, args: { reward: undefined } };
 

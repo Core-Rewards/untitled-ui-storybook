@@ -4,7 +4,7 @@ import type { Survey, SurveyQuestion } from "../survey-types";
 import type { ActivityItem } from "./activity-logic";
 
 /*
- * What one participant might have in front of them, for the Surveys & quizzes page
+ * What one participant might have in front of them, for the Quizzes & Surveys page
  * and the dashboard stories. Pair with STORY_NOW (Nov 20, 2026).
  */
 
@@ -80,7 +80,7 @@ const catalogSurvey: ActivityItem = {
         status: "scheduled",
         opensAt: "2027-01-05T09:00:00-05:00",
         closesAt: "2027-01-19T23:59:00-05:00",
-        reward: { type: "sweepstakes", amount: 1 },
+        reward: { type: "arcade_tokens", amount: 2 },
         card: { enabled: true, headline: "Reward Catalog Feedback", body: "Help us decide what to add to the catalog." },
     }),
 };

@@ -96,7 +96,7 @@ export const Training: Story = {
 
 // ─── Compact row ─────────────────────────────────────────────────────────────
 
-/** `ActionRow`: the compact list version, for pages like Surveys & quizzes and the dashboard's "More to do". Stacks when narrow. */
+/** `ActionRow`: the compact list version, for pages like Quizzes & Surveys and the dashboard's "More to do". Stacks when narrow. */
 export const Rows: Story = {
     name: "ActionRow (compact)",
     render: () => (

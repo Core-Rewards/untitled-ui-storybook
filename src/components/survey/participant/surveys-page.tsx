@@ -26,7 +26,7 @@ export interface SurveysPageProps {
 type KindFilter = "all" | SurveyKind;
 
 /**
- * The participant's Surveys & quizzes page: everything open to them, what's coming
+ * The participant's Quizzes & Surveys page: everything open to them, what's coming
  * up, and what they've finished (with the reward earned and, for quizzes, the
  * score). Started items come first, then whatever closes soonest. Items that closed
  * before they took part aren't shown. Answers to anonymous surveys never appear here.
@@ -76,8 +76,8 @@ const SurveysPageInner = ({ items, onOpen, now = new Date(), initialTab = "avail
                         {(
                             [
                                 ["all", copy.filterAll],
-                                ["survey", copy.filterSurveys],
                                 ["quiz", copy.filterQuizzes],
+                                ["survey", copy.filterSurveys],
                             ] as const
                         ).map(([id, label]) => (
                             <button

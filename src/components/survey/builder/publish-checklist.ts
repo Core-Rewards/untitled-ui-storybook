@@ -160,7 +160,7 @@ export const buildChecklist = (
     else if (rule !== "tiered" && (!survey.reward.amount || survey.reward.amount <= 0))
         items.push({ id: "reward", label: "Reward", detail: "Set an amount above 0.", status: "error", fixIn: "reward" });
     else {
-        const unit = survey.reward.type === "points" ? "points" : survey.reward.type === "sweepstakes" ? "sweepstakes entries" : "arcade spins";
+        const unit = survey.reward.type === "points" ? "points" : survey.reward.type === "sweepstakes" ? "sweepstakes entries" : "arcade tokens";
         const top = quiz ? maxQuizReward(survey) : survey.reward.amount;
         const max = (top * eligibleParticipants).toLocaleString("en-US");
         const everyone = eligibleParticipants.toLocaleString("en-US");
