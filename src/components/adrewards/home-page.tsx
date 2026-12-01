@@ -14,6 +14,7 @@ import { ScratchWinCard } from "@/components/base/scratch-win/scratch-win-card";
 import type { ScratchWinResult } from "@/components/base/scratch-win/scratch-win-card";
 import { sampleSuppliers } from "@/components/base/suppliers/supplier-sample-data";
 import { SupplierShowcase } from "@/components/base/suppliers/supplier-showcase";
+import type { SupplierSphereVersion } from "@/components/base/suppliers/supplier-sphere";
 import educationImage from "./assets/EducationCenter_596x250.jpg";
 import scratchCardImage from "./assets/Isolated_hand_holding_Scratch-off_card_bg.png";
 import earnImage from "./assets/graphic_TwoMen_Counter.png";
@@ -36,6 +37,8 @@ export interface AdRewardsHomePageProps {
     /** Today, for the promotion countdowns. Defaults to the current date. */
     now?: Date;
     onSignOut?: () => void;
+    /** Design version of the supplier logo globe. */
+    supplierGlobeVersion?: SupplierSphereVersion;
 }
 
 /**
@@ -44,7 +47,7 @@ export interface AdRewardsHomePageProps {
  * notifications drawer, the Question of the Week and the scratch-off code
  * field all work.
  */
-export const AdRewardsHomePage: FC<AdRewardsHomePageProps> = ({ now, onSignOut = () => {} }) => {
+export const AdRewardsHomePage: FC<AdRewardsHomePageProps> = ({ now, onSignOut = () => {}, supplierGlobeVersion = "default" }) => {
     const [notifications, setNotifications] = useState<AppNotification[]>(initialNotifications);
     const [isNotificationsOpen, setNotificationsOpen] = useState(false);
     const [answer, setAnswer] = useState<QuizAnswer | null>(null);
@@ -124,6 +127,9 @@ export const AdRewardsHomePage: FC<AdRewardsHomePageProps> = ({ now, onSignOut =
                         viewAllHref={STATIC_HREF}
                         maxLogos={40}
                         speed={9}
+                        sphereVersion={supplierGlobeVersion}
+                        coreLogoSrc="/brand/ad_rewards_logo_lg.png"
+                        brandTileSrc="/brand/ad_rewards_logo_lg.png"
                         className="bg-transparent py-0 md:py-0 [&>div]:max-w-none [&>div]:px-0"
                     />
 

@@ -27,6 +27,18 @@ type Story = StoryObj<typeof meta>;
 
 export const Home: Story = {};
 
+/** The home page with version A of the supplier globe: AD Rewards logo at the core, wireframe lines and glyphs. */
+export const SupplierGlobeVersionA: Story = {
+    name: "Supplier globe: Version A",
+    args: { supplierGlobeVersion: "A" },
+};
+
+/** Version B: AD Rewards logos mixed in with the supplier logos. With the full sample list it fills with suppliers alone; see SupplierShowcase for small lists. */
+export const SupplierGlobeVersionB: Story = {
+    name: "Supplier globe: Version B",
+    args: { supplierGlobeVersion: "B" },
+};
+
 /** At phone width the sidebar becomes a drawer behind the menu button. */
 export const Mobile: Story = {
     globals: { viewport: { value: "mobile2", isRotated: false } },

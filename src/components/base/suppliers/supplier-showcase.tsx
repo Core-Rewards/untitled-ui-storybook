@@ -1,7 +1,7 @@
 import { ArrowRight } from "@untitledui/icons";
 import { Button } from "@/components/base/buttons/button";
 import { cx, sortCx } from "@/utils/cx";
-import { SupplierSphere } from "./supplier-sphere";
+import { SupplierSphere, type SupplierSphereVersion } from "./supplier-sphere";
 import type { Supplier } from "./supplier-types";
 
 // ── Styles ────────────────────────────────────────────────────────────────────
@@ -43,6 +43,18 @@ export interface SupplierShowcaseProps {
     speed?: number;
     /** Cycle every supplier through the sphere, swapping logos on the far side. */
     cycle?: boolean;
+    /** Sphere design version. */
+    sphereVersion?: SupplierSphereVersion;
+    /** Version A: the logo at the core of the globe. */
+    coreLogoSrc?: string;
+    /** Version A: core logo opacity, 0–1. */
+    coreLogoOpacity?: number;
+    /** Version A: strength of the globe lines and glyphs, 0–1. */
+    globeIntensity?: number;
+    /** Version B: brand logo on the tiles that alternate with the supplier logos. */
+    brandTileSrc?: string;
+    /** Version B: how many brand tiles. Defaults to the number of supplier logos. */
+    brandTileCount?: number;
     className?: string;
 }
 
@@ -61,6 +73,12 @@ export const SupplierShowcase = ({
     maxLogos,
     speed,
     cycle,
+    sphereVersion,
+    coreLogoSrc,
+    coreLogoOpacity,
+    globeIntensity,
+    brandTileSrc,
+    brandTileCount,
     className,
 }: SupplierShowcaseProps) => {
     const divisionCount = new Set(suppliers.flatMap((s) => s.listings.map((l) => l.division))).size;
@@ -95,7 +113,20 @@ export const SupplierShowcase = ({
                     </div>
 
                     <div className={styles.scrim} />
-                    <SupplierSphere suppliers={suppliers} maxLogos={maxLogos} speed={speed} cycle={cycle} bleed={0.06} className={styles.sphere} />
+                    <SupplierSphere
+                        suppliers={suppliers}
+                        maxLogos={maxLogos}
+                        speed={speed}
+                        cycle={cycle}
+                        bleed={0.06}
+                        version={sphereVersion}
+                        coreLogoSrc={coreLogoSrc}
+                        coreLogoOpacity={coreLogoOpacity}
+                        globeIntensity={globeIntensity}
+                        brandTileSrc={brandTileSrc}
+                        brandTileCount={brandTileCount}
+                        className={styles.sphere}
+                    />
                 </div>
             </div>
         </section>
