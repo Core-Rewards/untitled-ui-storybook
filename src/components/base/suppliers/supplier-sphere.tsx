@@ -2,6 +2,7 @@ import { type FC, useEffect, useMemo, useRef, useState } from "react";
 import { Play } from "@untitledui/icons";
 import { usePrefersReducedMotion } from "@/components/base/carousel/use-prefers-reduced-motion";
 import { cx, sortCx } from "@/utils/cx";
+import { DEFAULT_GLOBE_COLORS, type GlobeColors, buildGlobeScene, depthFade, drawGlobe } from "./supplier-globe-lines";
 import type { Supplier } from "./supplier-types";
 import { supplierInitials } from "./supplier-utils";
 
@@ -18,6 +19,13 @@ const styles = sortCx({
     ].join(" "),
     tileHovered: "shadow-lg ring-black/10",
     image: "pointer-events-none size-full object-contain select-none",
+    // Version B brand tiles: the brand logo has no built-in margin like the supplier JPGs, so pad it.
+    brandImage: "pointer-events-none size-full object-contain p-[9%] select-none",
+    // Version A: wireframe globe behind every tile, and a brand logo at the core that front logos pass over.
+    globe: "pointer-events-none absolute inset-0 size-full",
+    core: "pointer-events-none absolute top-1/2 left-1/2 z-50 flex w-(--core-w) -translate-x-1/2 -translate-y-1/2 items-center justify-center",
+    coreHalo: "absolute inset-[-35%] rounded-full bg-radial from-neutral-50/85 from-25% to-neutral-50/0 to-70%",
+    coreImage: "relative w-full select-none",
     fallback: "text-sm font-semibold tracking-tight text-quaternary",
     toggle: [
         "absolute right-0 bottom-0 z-[200] inline-flex size-8 cursor-pointer items-center justify-center rounded-full bg-primary text-fg-secondary",
@@ -30,8 +38,31 @@ const styles = sortCx({
 
 /** Fixed forward tilt so the poles show and the sphere reads as 3D, not a flat ring. */
 const TILT = (-14 * Math.PI) / 180;
-/** Logo width as a share of the sphere radius. */
+/** Logo width as a share of the sphere radius, at `TILE_BASE_COUNT` logos or more. */
 const TILE_RATIO = 0.42;
+/** The logo count the default tile size is tuned for. */
+const TILE_BASE_COUNT = 40;
+/** Largest logo width as a share of the radius, however few logos there are. */
+const TILE_RATIO_MAX = 0.62;
+/** Version B tops the globe up to this many tiles with brand logos. */
+const BRAND_FILL_TARGET = 16;
+
+/**
+ * Fewer logos get bigger tiles, so a short list still fills the globe. Width scales with 1/√n, which keeps the
+ * share of the globe the logos cover about the same, capped so a handful of logos don't turn into billboards.
+ */
+function tileRatioFor(count: number): number {
+    if (count <= 0) return TILE_RATIO;
+    return Math.min(TILE_RATIO_MAX, Math.max(TILE_RATIO, TILE_RATIO * Math.sqrt(TILE_BASE_COUNT / count)));
+}
+
+/**
+ * How many brand tiles version B adds for a given number of supplier logos: one per supplier while that keeps the
+ * globe at or under the fill target (so they pair and alternate), tapering to none once suppliers fill it alone.
+ */
+function brandFillFor(supplierCount: number): number {
+    return Math.max(0, Math.min(supplierCount, BRAND_FILL_TARGET - supplierCount));
+}
 /** Front-most scale is 1; the far side shrinks to this. */
 const MIN_SCALE = 0.5;
 const HOVER_SCALE = 1.3;
@@ -41,6 +72,8 @@ const HOVER_DEPTH = 0.5;
 const SWAP_DEPTH = 0.3;
 /** How many queued logos to load ahead of the slots that will need them. */
 const PRELOAD_AHEAD = 4;
+/** Core logo width as a share of the sphere radius (version A). */
+const CORE_RATIO = 1.25;
 
 /** Evenly spread points on a unit sphere (Fibonacci lattice). */
 function fibonacciSphere(count: number): [number, number, number][] {
@@ -61,6 +94,59 @@ function minDepths(points: [number, number, number][]): Float32Array {
     const cosT = Math.cos(TILT);
     const sinT = Math.sin(TILT);
     return Float32Array.from(points, ([, y]) => (y * sinT - Math.sqrt(1 - y * y) * cosT + 1) / 2);
+}
+
+/** Above this many points, brute-forcing the best alternating layout gets slow, so fall back to index parity. */
+const ALTERNATE_SEARCH_MAX = 18;
+
+function popcount(n: number): number {
+    let c = 0;
+    for (; n; n &= n - 1) c++;
+    return c;
+}
+
+/**
+ * Picks which points carry brand tiles so that supplier and brand logos alternate
+ * as closely as the sphere allows: every pair of same-kind neighbours costs
+ * 1/d⁴, so close same-kind pairs are heavily penalised, and the cheapest split
+ * wins. Returns each point's supplier slot index, or -1 for a brand tile.
+ */
+function alternateLayout(points: [number, number, number][], brandCount: number): Int16Array {
+    const total = points.length;
+    const supplierSlotOf = (isBrand: (i: number) => boolean) => {
+        const out = new Int16Array(total);
+        let slot = 0;
+        for (let i = 0; i < total; i++) out[i] = isBrand(i) ? -1 : slot++;
+        return out;
+    };
+    if (brandCount <= 0) return supplierSlotOf(() => false);
+    if (total > ALTERNATE_SEARCH_MAX) {
+        // Neighbours on a Fibonacci lattice are mostly an odd number of steps apart, so parity alternates well.
+        let placed = 0;
+        return supplierSlotOf((i) => i % 2 === 1 && placed++ < brandCount);
+    }
+
+    const w: number[][] = points.map((a) =>
+        points.map((b) => {
+            const d2 = (a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2 + (a[2] - b[2]) ** 2;
+            return d2 ? 1 / (d2 * d2) : 0;
+        }),
+    );
+    let best = 0;
+    let bestCost = Infinity;
+    for (let mask = 0; mask < 1 << total; mask++) {
+        if (popcount(mask) !== brandCount) continue;
+        let cost = 0;
+        for (let a = 0; a < total && cost < bestCost; a++) {
+            const kindA = (mask >> a) & 1;
+            for (let b = a + 1; b < total; b++) if (((mask >> b) & 1) === kindA) cost += w[a][b];
+        }
+        if (cost < bestCost) {
+            bestCost = cost;
+            best = mask;
+        }
+    }
+    return supplierSlotOf((i) => ((best >> i) & 1) === 1);
 }
 
 function shuffled<T>(items: T[]): T[] {
@@ -100,6 +186,12 @@ const SphereLogo: FC<{ supplier: Supplier }> = ({ supplier }) => {
 
 // ── Component ─────────────────────────────────────────────────────────────────
 
+/**
+ * Design versions of the sphere. `default` is logos only; `A` adds the wireframe globe, accent glyphs and a core
+ * logo; `B` is A plus brand logo tiles alternating with the supplier logos, for programs with only a few suppliers.
+ */
+export type SupplierSphereVersion = "default" | "A" | "B";
+
 export interface SupplierSphereProps {
     suppliers: Supplier[];
     /** How many logos ride the sphere. More than ~48 starts to crowd. */
@@ -116,6 +208,25 @@ export interface SupplierSphereProps {
     cycle?: boolean;
     /** How far the sphere spills past its box on every side, as a share of the box (0.1 = 10%). The pause button stays inside the box. */
     bleed?: number;
+    /** Design version. See `SupplierSphereVersion`. */
+    version?: SupplierSphereVersion;
+    /** Version A: the logo at the core of the globe. Omit for lines and glyphs only. */
+    coreLogoSrc?: string;
+    /** Version A: core logo opacity, 0–1. */
+    coreLogoOpacity?: number;
+    /** Version A: strength of the globe lines and glyphs, 0–1. */
+    globeIntensity?: number;
+    /** Version A: RGB triples for the lines and glyphs. */
+    globeColors?: GlobeColors;
+    /** Version B: the brand logo shown on the tiles that alternate with the supplier logos. */
+    brandTileSrc?: string;
+    /** Version B: tooltip name for the brand tiles. */
+    brandTileName?: string;
+    /**
+     * Version B: how many brand tiles. By default it pairs one per supplier up to 8 suppliers, then tapers so the
+     * globe holds about 16 tiles, and adds none from 16 suppliers up.
+     */
+    brandTileCount?: number;
     className?: string;
 }
 
@@ -127,10 +238,32 @@ export interface SupplierSphereProps {
  * while it turns. The loop sleeps while the sphere is off screen, paused or
  * at rest. Reduced motion shows a still sphere.
  *
+ * `version="A"` draws a wireframe globe with small accent glyphs on a canvas
+ * behind the tiles, turning in step with them, and can place a brand logo at
+ * the core so the near logos pass in front of it and the far ones behind.
+ * `version="B"` is A plus brand logo tiles mixed in with the supplier logos,
+ * placed so the two kinds alternate around the globe.
+ *
  * The sphere is decorative (`aria-hidden`); the surrounding copy should say
  * what it shows.
  */
-export const SupplierSphere = ({ suppliers, maxLogos = 40, speed = 9, shuffle = true, cycle = true, bleed = 0, className }: SupplierSphereProps) => {
+export const SupplierSphere = ({
+    suppliers,
+    maxLogos = 40,
+    speed = 9,
+    shuffle = true,
+    cycle = true,
+    bleed = 0,
+    version = "default",
+    coreLogoSrc,
+    coreLogoOpacity = 0.9,
+    globeIntensity = 1,
+    globeColors = DEFAULT_GLOBE_COLORS,
+    brandTileSrc,
+    brandTileName = "AD Rewards",
+    brandTileCount,
+    className,
+}: SupplierSphereProps) => {
     const reducedMotion = usePrefersReducedMotion();
     const [userPaused, setUserPaused] = useState(false);
     const [ready, setReady] = useState(false);
@@ -142,8 +275,11 @@ export const SupplierSphere = ({ suppliers, maxLogos = 40, speed = 9, shuffle = 
         return shuffle ? shuffled(withLogos) : withLogos;
     }, [suppliers, shuffle]);
     const slotCount = Math.min(maxLogos, pool.length);
-    const points = useMemo(() => fibonacciSphere(slotCount), [slotCount]);
+    const brandCount = version === "B" && brandTileSrc ? Math.max(0, brandTileCount ?? brandFillFor(slotCount)) : 0;
+    const points = useMemo(() => fibonacciSphere(slotCount + brandCount), [slotCount, brandCount]);
     const lowPoints = useMemo(() => minDepths(points), [points]);
+    // Each point's supplier slot, or -1 where a brand tile rides instead.
+    const supplierSlotOf = useMemo(() => alternateLayout(points, brandCount), [points, brandCount]);
 
     // Which supplier sits in each slot. Only changes when a slot swaps on the far side.
     const [slots, setSlots] = useState(() => pool.slice(0, slotCount));
@@ -152,7 +288,7 @@ export const SupplierSphere = ({ suppliers, maxLogos = 40, speed = 9, shuffle = 
         /** Load state per supplier id; a logo only goes on the sphere once it's `ready`. */
         status: new Map<string, "loading" | "ready" | "failed">(),
         /** Set once a slot has swapped on this pass round the back; cleared when it comes back to the front. */
-        swapped: new Uint8Array(slotCount),
+        swapped: new Uint8Array(slotCount + brandCount),
         slots: [] as Supplier[],
     });
     queue.current.slots = slots;
@@ -160,14 +296,19 @@ export const SupplierSphere = ({ suppliers, maxLogos = 40, speed = 9, shuffle = 
     useEffect(() => {
         setSlots(pool.slice(0, slotCount));
         queue.current.next = slotCount;
-        queue.current.swapped = new Uint8Array(slotCount);
-    }, [pool, slotCount]);
+        queue.current.swapped = new Uint8Array(slotCount + brandCount);
+    }, [pool, slotCount, brandCount]);
 
     const canCycle = cycle && pool.length > slotCount;
     const cycleRef = useRef(canCycle);
     cycleRef.current = canCycle;
 
     const stageRef = useRef<HTMLDivElement>(null);
+    const canvasRef = useRef<HTMLCanvasElement>(null);
+    const showGlobe = version === "A" || version === "B";
+    const globeScene = useMemo(() => (showGlobe ? buildGlobeScene(globeColors) : null), [showGlobe, globeColors]);
+    // Read from the frame loop, so tuning intensity or colours never restarts it.
+    const globeRef = useRef({ scene: globeScene, colors: globeColors, intensity: globeIntensity, width: 0, height: 0, dpr: 1, time: 0 });
     const tileRefs = useRef<(HTMLDivElement | null)[]>([]);
 
     // Everything the frame loop reads lives in one mutable object, so changing it never re-renders.
@@ -277,9 +418,10 @@ export const SupplierSphere = ({ suppliers, maxLogos = 40, speed = 9, shuffle = 
                 const depth = (z + 1) / 2; // 0 = far side, 1 = nearest
 
                 // Swap the logo near this slot's furthest point back, then wait for it to come round before swapping again.
-                if (cycleRef.current && s.velocity !== 0) {
+                // Brand tiles never swap.
+                if (cycleRef.current && s.velocity !== 0 && supplierSlotOf[i] >= 0) {
                     if (!q.swapped[i] && depth < SWAP_DEPTH && depth < lowPoints[i] + 0.04) {
-                        if (swapSlot(i)) q.swapped[i] = 1;
+                        if (swapSlot(supplierSlotOf[i])) q.swapped[i] = 1;
                     } else if (q.swapped[i] && depth > HOVER_DEPTH) {
                         q.swapped[i] = 0;
                     }
@@ -292,9 +434,8 @@ export const SupplierSphere = ({ suppliers, maxLogos = 40, speed = 9, shuffle = 
                 const hv = s.hoverAmount[i];
 
                 const scale = (MIN_SCALE + (1 - MIN_SCALE) * depth) * (1 + (HOVER_SCALE - 1) * hv);
-                // Smoothstep fade: the front face stays solid and the far side drops to a faint hint.
-                const f = Math.min(1, Math.max(0, (depth - 0.2) / 0.6));
-                const opacity = 0.05 + 0.95 * f * f * (3 - 2 * f);
+                // Smoothstep fade: the front face stays solid and the far side drops to a faint hint. Version A's lines share it.
+                const opacity = depthFade(depth);
                 tile.style.transform = `translate3d(${(x * R).toFixed(2)}px, ${(y * R).toFixed(2)}px, 0) translate(-50%, -50%) scale(${scale.toFixed(3)})`;
                 tile.style.opacity = (opacity + (1 - opacity) * hv).toFixed(3);
 
@@ -309,6 +450,25 @@ export const SupplierSphere = ({ suppliers, maxLogos = 40, speed = 9, shuffle = 
                     s.interactive[i] = interactive;
                     tile.style.pointerEvents = interactive ? "auto" : "none";
                 }
+            }
+
+            const globe = globeRef.current;
+            const ctx = globe.scene && canvasRef.current?.getContext("2d");
+            if (ctx && globe.scene) {
+                // The twinkle only runs while the sphere turns, so pausing stills everything.
+                if (s.velocity !== 0) globe.time += dt;
+                drawGlobe(ctx, globe.scene, globe.colors, {
+                    cosA,
+                    sinA,
+                    cosT,
+                    sinT,
+                    radius: R,
+                    width: globe.width,
+                    height: globe.height,
+                    dpr: globe.dpr,
+                    time: reducedMotionRef.current ? 0 : globe.time,
+                    intensity: globe.intensity,
+                });
             }
 
             if (settled || !s.visible) {
@@ -328,8 +488,19 @@ export const SupplierSphere = ({ suppliers, maxLogos = 40, speed = 9, shuffle = 
         const resize = new ResizeObserver(([entry]) => {
             const size = Math.min(entry.contentRect.width, entry.contentRect.height);
             // Leave room for a front logo's half-width at the rim.
-            s.radius = size / (2 + TILE_RATIO * 1.15);
-            stage.style.setProperty("--tile-w", `${s.radius * TILE_RATIO}px`);
+            const tileRatio = tileRatioFor(points.length);
+            s.radius = size / (2 + tileRatio * 1.15);
+            stage.style.setProperty("--tile-w", `${s.radius * tileRatio}px`);
+            stage.style.setProperty("--core-w", `${s.radius * CORE_RATIO}px`);
+            const canvas = canvasRef.current;
+            if (canvas) {
+                const g = globeRef.current;
+                g.width = entry.contentRect.width;
+                g.height = entry.contentRect.height;
+                g.dpr = Math.min(window.devicePixelRatio || 1, 2);
+                canvas.width = Math.round(g.width * g.dpr);
+                canvas.height = Math.round(g.height * g.dpr);
+            }
             // Repaint one frame at the new size even when at rest.
             if (!s.running && s.visible) {
                 s.running = true;
@@ -355,7 +526,7 @@ export const SupplierSphere = ({ suppliers, maxLogos = 40, speed = 9, shuffle = 
             s.running = false;
             s.kick = () => {};
         };
-    }, [points, lowPoints, pool]);
+    }, [points, lowPoints, supplierSlotOf, pool, showGlobe]);
 
     useEffect(() => {
         targetVelocityRef.current = targetVelocity;
@@ -363,6 +534,15 @@ export const SupplierSphere = ({ suppliers, maxLogos = 40, speed = 9, shuffle = 
         sim.current.hovered = hovered;
         sim.current.kick();
     }, [targetVelocity, reducedMotion, hovered]);
+
+    // Hand the globe styling to the frame loop, and repaint once in case the sphere is at rest.
+    useEffect(() => {
+        const g = globeRef.current;
+        g.scene = globeScene;
+        g.colors = globeColors;
+        g.intensity = globeIntensity;
+        sim.current.kick();
+    }, [globeScene, globeColors, globeIntensity]);
 
     return (
         <div className={cx(styles.root, className)}>
@@ -374,21 +554,37 @@ export const SupplierSphere = ({ suppliers, maxLogos = 40, speed = 9, shuffle = 
                 aria-hidden="true"
                 onPointerLeave={() => setHovered(null)}
             >
-                {slots.map((supplier, i) => (
-                    // Keyed by slot so the tile (and the transform the loop writes to it) survives a swap.
-                    <div
-                        key={i}
-                        ref={(el) => {
-                            tileRefs.current[i] = el;
-                        }}
-                        title={supplier.name}
-                        className={cx(styles.tile, hovered === i && styles.tileHovered)}
-                        onPointerEnter={(e) => e.pointerType !== "touch" && setHovered(i)}
-                        onPointerLeave={() => setHovered((current) => (current === i ? null : current))}
-                    >
-                        <SphereLogo key={supplier.id} supplier={supplier} />
+                {showGlobe && <canvas ref={canvasRef} className={styles.globe} />}
+                {showGlobe && coreLogoSrc && (
+                    // Sits at z-50, so logos on the near half (z 50–100) pass in front of it and the far half behind.
+                    <div className={styles.core} style={{ opacity: coreLogoOpacity }}>
+                        <div className={styles.coreHalo} />
+                        <img src={coreLogoSrc} alt="" draggable={false} decoding="async" className={styles.coreImage} />
                     </div>
-                ))}
+                )}
+                {points.map((_, i) => {
+                    const supplier = supplierSlotOf[i] >= 0 ? slots[supplierSlotOf[i]] : null;
+                    if (supplierSlotOf[i] >= 0 && !supplier) return null;
+                    return (
+                        // Keyed by point so the tile (and the transform the loop writes to it) survives a swap.
+                        <div
+                            key={i}
+                            ref={(el) => {
+                                tileRefs.current[i] = el;
+                            }}
+                            title={supplier ? supplier.name : brandTileName}
+                            className={cx(styles.tile, hovered === i && styles.tileHovered)}
+                            onPointerEnter={(e) => e.pointerType !== "touch" && setHovered(i)}
+                            onPointerLeave={() => setHovered((current) => (current === i ? null : current))}
+                        >
+                            {supplier ? (
+                                <SphereLogo key={supplier.id} supplier={supplier} />
+                            ) : (
+                                <img src={brandTileSrc} alt="" draggable={false} decoding="async" className={styles.brandImage} />
+                            )}
+                        </div>
+                    );
+                })}
             </div>
 
             {/* Anything that moves on its own needs a pause control (WCAG 2.2.2). */}
