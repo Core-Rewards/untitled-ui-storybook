@@ -152,7 +152,7 @@ export interface AppSidebarProps {
     /** Points balance under the account name. */
     pointsBalance?: number;
     /**
-     * Latest points won, e.g. from the Rewards Arcade. A new `id` flashes "+N" next to
+     * Latest points won, e.g. from the Arcade. A new `id` flashes "+N" next to
      * the balance and counts up. Update `pointsBalance` at the same time so it rolls up too.
      */
     pointsAward?: PointsAward | null;

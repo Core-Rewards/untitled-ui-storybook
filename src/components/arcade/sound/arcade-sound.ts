@@ -3,15 +3,15 @@ import { useSyncExternalStore } from "react";
 /**
  * Tiny synthesized sound kit (Web Audio, no files), ported from the prototype.
  * Audio only starts after a user gesture (browser rule), which every play is.
- * The on/off choice is remembered per browser.
+ * Sound starts off; the on/off choice is remembered per browser once someone changes it.
  */
 
 const STORAGE_KEY = "arcade-sound";
 let enabled = (() => {
     try {
-        return localStorage.getItem(STORAGE_KEY) !== "off";
+        return localStorage.getItem(STORAGE_KEY) === "on";
     } catch {
-        return true;
+        return false;
     }
 })();
 const listeners = new Set<() => void>();
@@ -176,6 +176,13 @@ export const sfx = {
     peg: (row: number) => tone(520 + row * 55, 0.05, "triangle", 0.035),
     land: (big: boolean) => (big ? [523, 659, 784, 1047] : [659, 880]).forEach((n, i) => tone(n, 0.25, "square", 0.03, i * 0.07)),
     click: () => tone(440, 0.06, "triangle", 0.03),
+    /** Spin to Win: a bonus wheel popping in. `step` climbs the pitch so a sequence rises. */
+    pop: (step: number) => {
+        tone(392 * Math.pow(2, (step * 4) / 12), 0.12, "triangle", 0.045);
+        tone(784 * Math.pow(2, (step * 4) / 12), 0.08, "sine", 0.02, 0.03);
+    },
+    /** Spin to Win: the pointer clicking past a slice edge. */
+    tick: () => tone(1350, 0.025, "square", 0.018),
     letterIn: (index: number) => swoosh(index),
 };
 

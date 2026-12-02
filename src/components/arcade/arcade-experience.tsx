@@ -4,7 +4,9 @@ import type { GameId } from "./api/types";
 import { ArcadeBackdrop } from "./components/arcade-backdrop";
 import { ArcadeButton } from "./components/arcade-button";
 import { ArcadeHeader } from "./components/arcade-header";
+import { ClawMachineScreen } from "./games/claw-machine/claw-machine-screen";
 import { PlinkoScreen } from "./games/plinko/plinko-screen";
+import { SpinWheelScreen } from "./games/spin-wheel/spin-wheel-screen";
 import { ArcadeEnterScreen } from "./screens/arcade-enter-screen";
 import { ArcadeLobbyScreen } from "./screens/arcade-lobby-screen";
 
@@ -27,7 +29,7 @@ const newIdempotencyKey = () =>
     typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : `play-${Date.now()}-${Math.random().toString(36).slice(2)}`;
 
 /**
- * The whole Arcade (Enter, Choose Your Game, Plinko) wired to the Arcade API,
+ * The whole Arcade (Enter, Choose Your Game, Claw Machine, Plinko, Spin to Win) wired to the Arcade API,
  * with navigation held in state so it runs anywhere, including Storybook.
  *
  * In the platform, mount the same screens on routes instead (see `ARCADE_ROUTES`):
@@ -53,11 +55,14 @@ export const ArcadeExperience = ({ initialView = { screen: "enter" }, onViewChan
     const onNavigate = (section: "achievements" | "jackpot") => go({ screen: section });
 
     const gameId = view.screen === "game" ? view.gameId : undefined;
-    const play = useCallback(async () => {
-        const result = await api.play({ gameId: gameId!, idempotencyKey: newIdempotencyKey() });
-        applyPlayResult(result);
-        return result;
-    }, [api, gameId, applyPlayResult]);
+    const play = useCallback(
+        async (options?: { pointsOnly?: boolean }) => {
+            const result = await api.play({ gameId: gameId!, idempotencyKey: newIdempotencyKey(), pointsOnly: options?.pointsOnly });
+            applyPlayResult(result);
+            return result;
+        },
+        [api, gameId, applyPlayResult],
+    );
 
     switch (view.screen) {
         case "enter":
@@ -83,8 +88,11 @@ export const ArcadeExperience = ({ initialView = { screen: "enter" }, onViewChan
         case "game": {
             const game = games.data?.find((g) => g.id === view.gameId);
             if (game?.kind === "plinko") {
+                return <PlinkoScreen game={game} tokenBalance={tokens ?? 0} onPlay={play} onPointsWon={awardPoints} onBack={toLobby} onNavigate={onNavigate} />;
+            }
+            if (game?.kind === "claw-machine") {
                 return (
-                    <PlinkoScreen
+                    <ClawMachineScreen
                         game={game}
                         tokenBalance={tokens ?? 0}
                         onPlay={play}
@@ -94,7 +102,20 @@ export const ArcadeExperience = ({ initialView = { screen: "enter" }, onViewChan
                     />
                 );
             }
-            return <ComingNext eyebrow={games.isLoading ? "Loading game…" : "Game screen coming next"} title={game?.title ?? "Game"} tokens={tokens} onBack={toLobby} onNavigate={onNavigate} />;
+            if (game?.kind === "spin-wheel") {
+                return (
+                    <SpinWheelScreen game={game} tokenBalance={tokens ?? 0} onPlay={play} onPointsWon={awardPoints} onBack={toLobby} onNavigate={onNavigate} />
+                );
+            }
+            return (
+                <ComingNext
+                    eyebrow={games.isLoading ? "Loading game…" : "Game screen coming next"}
+                    title={game?.title ?? "Game"}
+                    tokens={tokens}
+                    onBack={toLobby}
+                    onNavigate={onNavigate}
+                />
+            );
         }
 
         case "achievements":

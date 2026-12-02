@@ -220,10 +220,7 @@ export const GameScreenTemplate: StoryObj<typeof GameStage> = {
                 title="Game"
                 hud={["Your", "game", "here"]}
                 about="Two or three sentences on how the game works and what you can win. Pulled from the game data."
-                facts={[
-                    { label: "Cost", value: "1 token per play" },
-                    { label: "Top prize", value: "Up to 1,000 pts" },
-                ]}
+                rewards={{ points: [100, 250, 500, 1000], bonus: ["Bonus reward name"] }}
                 status="Status line"
                 actions={
                     <>

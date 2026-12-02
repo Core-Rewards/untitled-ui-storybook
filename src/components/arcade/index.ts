@@ -1,4 +1,4 @@
-// Public surface of the Rewards Arcade. Import from "@/components/arcade".
+// Public surface of the Arcade. Import from "@/components/arcade".
 export * from "./api/types";
 export * from "./api/arcade-api";
 export * from "./api/arcade-api-provider";

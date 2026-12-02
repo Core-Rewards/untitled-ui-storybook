@@ -1,5 +1,5 @@
-import { IconToken } from "./arcade-icons";
 import { cx } from "@/utils/cx";
+import { CoinIcon } from "./coin-icon";
 
 /**
  * Token count shown next to the Arcade nav item. Uses the arcade accent so the
@@ -16,7 +16,7 @@ export const ArcadeNavBadge = ({ tokens, className }: { tokens: number; classNam
             )}
             aria-label={`${tokens} arcade ${tokens === 1 ? "token" : "tokens"}`}
         >
-            <IconToken className={cx("size-3", hasTokens ? "text-arcade-acid" : "text-fg-quaternary")} />
+            <CoinIcon size={14} spinning={hasTokens} className={hasTokens ? "text-arcade-acid" : "text-fg-quaternary"} />
             {tokens}
         </span>
     );

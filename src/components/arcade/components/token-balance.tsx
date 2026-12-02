@@ -1,5 +1,5 @@
-import { IconToken } from "@/components/arcade/components/arcade-icons";
 import { cx } from "@/utils/cx";
+import { CoinIcon } from "./coin-icon";
 
 export interface TokenBalanceProps {
     tokens?: number;
@@ -22,7 +22,7 @@ export const TokenBalance = ({ tokens, isLoading, size = "md", className }: Toke
                 className,
             )}
         >
-            <IconToken className={cx(size === "md" ? "size-4" : "size-3.5", empty ? "text-arcade-muted" : "text-arcade-acid")} />
+            <CoinIcon size={size === "md" ? 18 : 15} spinning={!empty && !isLoading} className={empty ? "text-arcade-muted" : "text-arcade-acid"} />
             <span className="tracking-[0.18em] text-arcade-muted">Tokens</span>
             {isLoading ? (
                 <span className="h-4 w-6 animate-pulse rounded-sm bg-white/15" aria-label="Loading tokens" />

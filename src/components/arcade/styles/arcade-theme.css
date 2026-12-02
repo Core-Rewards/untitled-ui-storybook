@@ -1,5 +1,5 @@
 /*
- * Rewards Arcade theme layer
+ * Arcade theme layer
  * --------------------------
  * Sits on top of the Untitled UI tokens. Nothing here overrides the platform
  * shell: every token is namespaced `arcade-*` so the Arcade can live inside
@@ -81,6 +81,18 @@
     --animate-arcade-swipe: arcade-swipe 0.6s cubic-bezier(0.3, 0.1, 0.2, 1) both;
     --animate-arcade-swipe-bolt: arcade-swipe 0.45s cubic-bezier(0.5, 0, 0.3, 1) 0.08s both;
     --animate-arcade-zap: arcade-zap 0.5s linear both;
+    /* Spin to Win rim bulbs. The wheel sets duration and delay per bulb so the chase speeds up while it spins. */
+    --animate-arcade-bulb: arcade-bulb 1.2s steps(1, end) infinite;
+
+    @keyframes arcade-bulb {
+        0%,
+        100% {
+            opacity: 1;
+        }
+        50% {
+            opacity: 0.3;
+        }
+    }
 
     @keyframes arcade-letter-in {
         0% {
@@ -219,6 +231,21 @@
     box-shadow:
         5px 5px 0 var(--frame-br, var(--color-arcade-magenta)),
         -3px -3px 0 var(--frame-tl, var(--color-arcade-purple));
+}
+
+/*
+ * Neutral panel for info cards and popups (How it works, the prize counter, prize and help
+ * dialogs). Dark frosted glass with a hairline edge, so it sits on any game theme (Neon,
+ * Underwater, future skins) without clashing. Text inside uses white and white/60.
+ */
+@utility arcade-panel {
+    background: rgb(10 11 18 / 0.74);
+    backdrop-filter: blur(14px) saturate(1.2);
+    border: 1px solid rgb(255 255 255 / 0.14);
+    border-radius: 14px;
+    box-shadow:
+        0 18px 40px rgb(0 0 0 / 0.35),
+        inset 0 1px 0 rgb(255 255 255 / 0.07);
 }
 
 /*

@@ -7,6 +7,7 @@ import type { GameKind } from "../api/types";
 import clawMachine from "./games/claw-machine.webp";
 import plinko from "./games/plinko.webp";
 import scratchAndWin from "./games/scratch-and-win.webp";
+import spinWheel from "./games/spin-wheel.webp";
 import arcadeLogo from "./layers/arcade-logo.webp";
 import floor from "./layers/floor.webp";
 import grunge from "./layers/grunge.webp";
@@ -17,6 +18,24 @@ import letterC from "./letters/letter-03-C-magenta.webp";
 import letterA2 from "./letters/letter-04-A-yellow.webp";
 import letterD from "./letters/letter-05-D-pink.webp";
 import letterE from "./letters/letter-06-E-foil.webp";
+import underwaterBackground from "./themes/underwater-bg.webp";
+import underwaterRim from "./themes/underwater-rim.webp";
+import winterBackground from "./themes/winter-bg.webp";
+import winterClawHub from "./themes/winter/claw-hub.webp";
+import winterClawProng from "./themes/winter/claw-prong.webp";
+import winterPresent1Box from "./themes/winter/present-1-box.webp";
+import winterPresent1Lid from "./themes/winter/present-1-lid.webp";
+import winterPresent2Box from "./themes/winter/present-2-box.webp";
+import winterPresent2Lid from "./themes/winter/present-2-lid.webp";
+import winterPresent3Box from "./themes/winter/present-3-box.webp";
+import winterPresent3Lid from "./themes/winter/present-3-lid.webp";
+import winterPresent4Box from "./themes/winter/present-4-box.webp";
+import winterPresent4Lid from "./themes/winter/present-4-lid.webp";
+import winterPresent5Box from "./themes/winter/present-5-box.webp";
+import winterPresent5Lid from "./themes/winter/present-5-lid.webp";
+import winterPresent6Box from "./themes/winter/present-6-box.webp";
+import winterPresent6Lid from "./themes/winter/present-6-lid.webp";
+import winterSign from "./themes/winter/sign.webp";
 
 export const layers = { arcadeLogo, floor, grunge, shards };
 
@@ -34,4 +53,25 @@ export const gameArt: Record<GameKind, string> = {
     "claw-machine": clawMachine,
     plinko,
     "scratch-and-win": scratchAndWin,
+    "spin-wheel": spinWheel,
+};
+
+/** Art for game themes that need images (Spin to Win, Claw Machine). Neon themes are drawn in code. */
+export const themeArt = {
+    underwater: { background: underwaterBackground, rim: underwaterRim },
+    winter: {
+        background: winterBackground,
+        sign: winterSign,
+        clawHub: winterClawHub,
+        clawProng: winterClawProng,
+        /** Open box and its lid (with bow), cut apart so the lid can lift off. */
+        presents: [
+            { box: winterPresent1Box, lid: winterPresent1Lid },
+            { box: winterPresent2Box, lid: winterPresent2Lid },
+            { box: winterPresent3Box, lid: winterPresent3Lid },
+            { box: winterPresent4Box, lid: winterPresent4Lid },
+            { box: winterPresent5Box, lid: winterPresent5Lid },
+            { box: winterPresent6Box, lid: winterPresent6Lid },
+        ],
+    },
 };

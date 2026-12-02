@@ -42,8 +42,8 @@ export const sampleNavItems: AppNavEntry[] = [
         icon: BookOpen01,
         isExternal: true,
     },
-    { id: "help", label: "Help", href: "#", icon: HelpCircle },
     { divider: true },
+    { id: "help", label: "Help", href: "#", icon: HelpCircle },
     { id: "terms", label: "Terms of Use", href: "#", icon: File06 },
     { id: "privacy", label: "Privacy Statement", href: "#", icon: ShieldTick },
 ];
