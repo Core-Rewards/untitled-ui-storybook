@@ -28,6 +28,8 @@ export interface PrizeTableRow {
     inventory?: number;
     /** Relative odds. 0 turns the prize off. */
     weight: number;
+    /** Merch / other: product image (a JPG on white works best). */
+    imageUrl?: string;
 }
 
 export interface PrizeEngineConfig {
@@ -38,13 +40,13 @@ export interface PrizeEngineConfig {
     prizes: PrizeTableRow[];
 }
 
-/** Same table as the prototype's DEFAULT_CONFIG. */
+/** The prototype's DEFAULT_CONFIG, with the two merch prizes swapped for real catalog items that have photos. */
 export const defaultPrizeConfig = (): PrizeEngineConfig => ({
     budget: 5000,
     pointValue: 0.01,
     prizes: [
-        { id: "tumbler", name: "Insulated Tumbler", type: "merchandise", tier: 0, cost: 28, inventory: 6, weight: 2.5 },
-        { id: "cap", name: "Branded Cap", type: "merchandise", tier: 0, cost: 22, inventory: 8, weight: 2.5 },
+        { id: "cooler", name: "YETI Roadie Cooler", type: "merchandise", tier: 0, cost: 200, inventory: 4, weight: 2.5, imageUrl: "/mock-products/yeti-roadie-cooler.jpg" },
+        { id: "golf-balls", name: "TaylorMade Golf Balls", type: "merchandise", tier: 0, cost: 30, inventory: 10, weight: 2.5, imageUrl: "/mock-products/taylormade-golf-balls.jpg" },
         { id: "p1000", name: "1,000 Points", type: "points", tier: 1, value: 1000, weight: 8 },
         { id: "p500", name: "500 Points", type: "points", tier: 2, value: 500, weight: 20 },
         { id: "p250", name: "250 Points", type: "points", tier: 3, value: 250, weight: 32 },
@@ -85,6 +87,7 @@ export const createPrizeEngine = (config: PrizeEngineConfig = defaultPrizeConfig
         label: p.name,
         points: p.type === "points" ? p.value : undefined,
         tier: p.tier,
+        imageUrl: p.imageUrl,
         fulfillmentNote: p.type === "points" ? "Added to your points balance" : "Ships to the address on your profile",
     });
 
@@ -92,15 +95,15 @@ export const createPrizeEngine = (config: PrizeEngineConfig = defaultPrizeConfig
         config,
         statusOf,
         remaining,
-        /** Pick a prize for one play and book its cost. `forceId` is a demo hook. */
-        draw(forceId?: string): Prize {
+        /** Pick a prize for one play and book its cost. `forceId` is a demo hook; `pointsOnly` limits the draw to points prizes. */
+        draw(forceId?: string, { pointsOnly = false } = {}): Prize {
             let prize: PrizeTableRow | undefined;
-            if (forceId) {
+            if (forceId && !pointsOnly) {
                 const forced = config.prizes.find((p) => p.id === forceId || p.type === forceId);
                 if (forced && statusOf(forced) === "Live") prize = forced;
             }
             if (!prize) {
-                const eligible = config.prizes.filter((p) => statusOf(p) === "Live");
+                const eligible = config.prizes.filter((p) => statusOf(p) === "Live" && (!pointsOnly || p.type === "points"));
                 prize = eligible.length ? weighted(eligible) : floorPrize();
             }
             if (prize.type === "merchandise" && prize.inventory !== undefined) prize.inventory--;

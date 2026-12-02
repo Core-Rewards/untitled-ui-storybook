@@ -38,10 +38,11 @@ export const createHttpArcadeApi = (options: { baseUrl: string; getAuthHeader?: 
     return {
         getStatus: () => request<ArcadeStatus>("/arcade/status"),
         getGames: () => request<ArcadeGame[]>("/arcade/games"),
-        play: ({ gameId, idempotencyKey }) =>
+        play: ({ gameId, idempotencyKey, pointsOnly }) =>
             request<PlayResult>(`/arcade/games/${encodeURIComponent(gameId)}/plays`, {
                 method: "POST",
                 headers: { "Idempotency-Key": idempotencyKey },
+                ...(pointsOnly ? { body: JSON.stringify({ pointsOnly: true }) } : {}),
             }),
     };
 };

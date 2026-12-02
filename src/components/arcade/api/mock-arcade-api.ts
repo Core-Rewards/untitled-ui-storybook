@@ -1,6 +1,6 @@
 import type { ArcadeApi } from "./arcade-api";
 import { createPrizeEngine } from "./mock-prize-engine";
-import type { ArcadeGame, ArcadeStatus, PlayResult, PlinkoBoardConfig } from "./types";
+import type { ArcadeGame, ArcadeStatus, PlayResult, PlinkoBoardConfig, SpinWheelConfig, SpinWheelThemeId } from "./types";
 import { ArcadeError } from "./types";
 
 /** Plinko bins mirror the shared prize table (see mock-prize-engine.ts). */
@@ -16,33 +16,67 @@ export const mockPlinkoBoard: PlinkoBoardConfig = {
     ],
 };
 
+/** Eight slices drawn from the shared prize table. Merch slices carry the prize id, so the wheel lands on the exact item won. */
+export const mockWheelSlices: SpinWheelConfig["slices"] = [
+    { tier: 4, type: "points", label: "100", prizeId: "p100" },
+    { tier: 0, type: "merchandise", label: "YETI Cooler", prizeId: "cooler", imageUrl: "/mock-products/yeti-roadie-cooler.jpg" },
+    { tier: 3, type: "points", label: "250", prizeId: "p250" },
+    { tier: 2, type: "points", label: "500", prizeId: "p500" },
+    { tier: 0, type: "merchandise", label: "Golf Balls", prizeId: "golf-balls", imageUrl: "/mock-products/taylormade-golf-balls.jpg" },
+    { tier: 4, type: "points", label: "100", prizeId: "p100" },
+    { tier: 1, type: "points", label: "1K", prizeId: "p1000" },
+    { tier: 3, type: "points", label: "250", prizeId: "p250" },
+];
+
+export const mockWheel = (theme: SpinWheelThemeId = "neon", slices = mockWheelSlices): SpinWheelConfig => ({ theme, slices });
+
 export const mockGames: ArcadeGame[] = [
     {
         id: "claw-01",
         kind: "claw-machine",
         title: "Claw Machine",
         titleAccent: "Machine",
-        description: "Line up the claw and grab a prize from the cabinet.",
-        about: "Steer the claw over the prize you want and drop it. Every grab wins something, from bonus points to Core Rewards gear.",
+        description: "Time your drop and grab a present from the cabinet.",
+        about: "When ready, press Drop to grab a prize. Every prize holds a reward!",
         tokenCost: 1,
         isAvailable: true,
         prizeTypes: ["merchandise", "points"],
         topPrizeLabel: "Merch drops",
+        rewards: { points: [100, 250, 500, 1000, 10000], bonus: ["Titleist Golf Balls"] },
+        claw: { theme: "winter" },
     },
     {
         id: "plinko-01",
         kind: "plinko",
         title: "Plinko",
         description: "Drop the ball and watch it bounce into a prize bin.",
-        about: "Drop a ball from the top and watch it bounce through the pegs. Every bin holds a prize, and the closer to the center it lands, the bigger the win.",
+        about: "Drop a ball, or five, from the top and watch them bounce through the pegs. Every bin holds a reward!",
         tokenCost: 1,
         isAvailable: true,
         isFeatured: true,
         prizeTypes: ["points", "merchandise"],
         topPrizeLabel: "Up to 1,000 pts + gear",
+        rewards: { points: [100, 250, 500, 1000], bonus: ["YETI Roadie Cooler", "TaylorMade Golf Balls"] },
         board: mockPlinkoBoard,
     },
     {
+        id: "wheel-01",
+        kind: "spin-wheel",
+        title: "Spin to Win",
+        titleAccent: "Win",
+        description: "Spin the wheel and win the prize under the pointer.",
+        about: "Give the wheel a spin, or five, and watch where it stops. Every slice holds a reward!",
+        tokenCost: 1,
+        isAvailable: true,
+        prizeTypes: ["points", "merchandise"],
+        topPrizeLabel: "Up to 1,000 pts + gear",
+        rewards: { points: [100, 250, 500, 1000], bonus: ["YETI Roadie Cooler", "TaylorMade Golf Balls"] },
+        wheel: mockWheel("neon"),
+    },
+];
+
+/** Scratch & Win, hidden from the lobby for now. Add it back to `mockGames` to show it again. */
+export const mockScratchGame: ArcadeGame = {
         id: "scratch-01",
         kind: "scratch-and-win",
         title: "Scratch & Win",
@@ -53,8 +87,7 @@ export const mockGames: ArcadeGame[] = [
         isAvailable: true,
         prizeTypes: ["points", "other"],
         topPrizeLabel: "Instant wins",
-    },
-];
+    };
 
 export const mockStatus: ArcadeStatus = {
     tokenBalance: 25,
@@ -125,7 +158,7 @@ export const createMockArcadeApi = ({ scenario = "default", latency = 350, playL
             await gate();
             return catalog;
         },
-        async play({ gameId }) {
+        async play({ gameId, pointsOnly }) {
             await gate(playLatency);
             const game = catalog.find((g) => g.id === gameId);
             if (!state.isEnabled) throw new ArcadeError("ARCADE_DISABLED");
@@ -133,7 +166,7 @@ export const createMockArcadeApi = ({ scenario = "default", latency = 350, playL
             if (state.tokenBalance < game.tokenCost) throw new ArcadeError("INSUFFICIENT_TOKENS");
 
             state = { ...state, tokenBalance: state.tokenBalance - game.tokenCost };
-            const prize = engine.draw(scenario === "merch-win" ? "merchandise" : undefined);
+            const prize = engine.draw(scenario === "merch-win" ? "merchandise" : undefined, { pointsOnly });
             const result: PlayResult = {
                 playId: `play_${Date.now()}`,
                 gameId,

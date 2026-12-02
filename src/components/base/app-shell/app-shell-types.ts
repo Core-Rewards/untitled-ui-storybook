@@ -9,7 +9,7 @@ export interface AppNavItem {
     icon: Icon;
     /** Opens in a new tab and shows an external-link mark. */
     isExternal?: boolean;
-    /** Trailing content, e.g. the Rewards Arcade token count. */
+    /** Trailing content, e.g. the Arcade token count. */
     badge?: ReactNode;
 }
 

@@ -1,3 +1,4 @@
+import { cx } from "@/utils/cx";
 import { RefreshCw01 } from "@untitledui/icons";
 import type { ArcadeGame } from "../api/types";
 import { ArcadeBackdrop } from "../components/arcade-backdrop";
@@ -83,7 +84,13 @@ export const ArcadeLobbyScreen = ({
                 ) : (
                     <>
                         {/* Desktop/tablet: featured in the middle */}
-                        <ul className="hidden items-center gap-6 md:grid md:grid-cols-3 lg:gap-10">
+                        <ul
+                            className={cx(
+                                "hidden items-center gap-6 md:grid lg:gap-10",
+                                // Four games sit in one row on wide screens, two by two on tablets.
+                                count === 4 ? "md:grid-cols-2 lg:grid-cols-4 lg:gap-6" : "md:grid-cols-3",
+                            )}
+                        >
                             {!isLoading &&
                                 desktop.map((game, i) => (
                                     <li key={game.id} className="animate-arcade-fade-up" style={{ animationDelay: `${150 + i * 120}ms` }}>

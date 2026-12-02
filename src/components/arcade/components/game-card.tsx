@@ -1,4 +1,3 @@
-import { IconToken } from "@/components/arcade/components/arcade-icons";
 import { cx, sortCx } from "@/utils/cx";
 import type { ArcadeGame, GameKind } from "../api/types";
 import { gameArt } from "../assets";
@@ -9,6 +8,7 @@ const kindTheme: Record<GameKind, { accent: "cyan" | "acid" | "magenta"; button:
     "claw-machine": { accent: "cyan", button: "cyan" },
     plinko: { accent: "acid", button: "acid" },
     "scratch-and-win": { accent: "magenta", button: "magenta" },
+    "spin-wheel": { accent: "cyan", button: "cyan" },
 };
 
 const styles = sortCx({
@@ -84,7 +84,7 @@ export const GameCard = ({ game, tokenBalance, isFeatured = game.isFeatured, isP
                         src={game.imageUrl ?? gameArt[game.kind]}
                         alt=""
                         loading="lazy"
-                        className={cx("size-full object-cover transition duration-500 ease-out", isPlayable && "group-hover/card:scale-105")}
+                        className="size-full object-cover"
                     />
                     <div className="absolute inset-0 bg-gradient-to-b from-arcade-ink/90 via-transparent via-35% to-arcade-ink" />
 
@@ -95,15 +95,6 @@ export const GameCard = ({ game, tokenBalance, isFeatured = game.isFeatured, isP
                     >
                         {lead} {accent && <span className={styles.accentText[theme.accent]}>{accent}</span>}
                     </h3>
-
-                    {/* Meta */}
-                    <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-3 px-5 pb-4 font-arcade-mono text-[11px] tracking-[0.18em] uppercase">
-                        {game.topPrizeLabel && <span className="text-arcade-ice/90">{game.topPrizeLabel}</span>}
-                        <span className="ml-auto inline-flex items-center gap-1.5 text-arcade-ice/90">
-                            <IconToken className={cx("size-3.5", styles.accentText[theme.accent])} />
-                            {game.tokenCost} / play
-                        </span>
-                    </div>
 
                     {status && (
                         <div className="absolute inset-0 flex items-center justify-center bg-arcade-void/55 backdrop-blur-[2px]">

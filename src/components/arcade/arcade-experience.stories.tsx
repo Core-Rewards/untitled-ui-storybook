@@ -12,19 +12,20 @@ import {
 import type { AppNavEntry } from "@/components/base/app-shell/app-shell-types";
 import { ArcadeApiProvider } from "./api/arcade-api-provider";
 import { useArcadePoints, useArcadeStatus } from "./api/arcade-session";
-import { type MockScenario, createMockArcadeApi } from "./api/mock-arcade-api";
+import { type MockScenario, createMockArcadeApi, mockGames, mockWheel } from "./api/mock-arcade-api";
+import type { SpinWheelThemeId } from "./api/types";
 import { ArcadeExperience, type ArcadeView } from "./arcade-experience";
 import { ArcadeNavBadge } from "./components/arcade-nav-badge";
 
 const SAMPLE_POINTS = 34449844;
 
-/** Participant nav with the Rewards Arcade item (and its token badge) after How to Earn. */
+/** Participant nav with the Arcade item (and its token badge) after Promotions. */
 const navWithArcade = (tokens?: number): AppNavEntry[] => {
     const items = [...sampleNavItems];
-    const at = items.findIndex((i) => "id" in i && i.id === "earn") + 1;
+    const at = items.findIndex((i) => "id" in i && i.id === "promotions") + 1;
     items.splice(at, 0, {
         id: "arcade",
-        label: "Rewards Arcade",
+        label: "Arcade",
         href: "#",
         icon: GamingPad01,
         badge: tokens !== undefined ? <ArcadeNavBadge tokens={tokens} /> : undefined,
@@ -57,12 +58,20 @@ const ArcadeInShell = ({ initialView }: { initialView?: ArcadeView }) => {
     );
 };
 
-const WithApi = ({ scenario, children }: { scenario: MockScenario; children: React.ReactNode }) => {
-    const api = useMemo(() => createMockArcadeApi({ scenario }), [scenario]);
+const WithApi = ({ scenario, wheelTheme, children }: { scenario: MockScenario; wheelTheme?: SpinWheelThemeId; children: React.ReactNode }) => {
+    const api = useMemo(
+        () =>
+            createMockArcadeApi({
+                scenario,
+                // Spin to Win's theme comes from the game config, so swap it on the mock games.
+                games: wheelTheme ? mockGames.map((g) => (g.kind === "spin-wheel" ? { ...g, wheel: mockWheel(wheelTheme, g.wheel?.slices) } : g)) : undefined,
+            }),
+        [scenario, wheelTheme],
+    );
     return <ArcadeApiProvider api={api}>{children}</ArcadeApiProvider>;
 };
 
-type Args = { scenario: MockScenario; initialView?: ArcadeView; inShell: boolean };
+type Args = { scenario: MockScenario; initialView?: ArcadeView; inShell: boolean; wheelTheme?: SpinWheelThemeId };
 
 const meta = {
     title: "Arcade/Experience",
@@ -71,7 +80,7 @@ const meta = {
         docs: {
             description: {
                 component:
-                    "The full Rewards Arcade flow (Enter, Choose Your Game, Plinko) on the mock Arcade API, inside the participant AppShell. The **Rewards Arcade** nav item shows the token count, and points won flash \"+N\" next to the balance in the account card. Pick a backend scenario with the `scenario` control. In the platform the same screens mount on routes (`ARCADE_ROUTES`); `ArcadeExperience` keeps navigation in state so it runs anywhere.",
+                    "The full Arcade flow (Enter, Choose Your Game, Plinko) on the mock Arcade API, inside the participant AppShell. The **Arcade** nav item shows the token count, and points won flash \"+N\" next to the balance in the account card. Pick a backend scenario with the `scenario` control. In the platform the same screens mount on routes (`ARCADE_ROUTES`); `ArcadeExperience` keeps navigation in state so it runs anywhere.",
             },
         },
     },
@@ -82,10 +91,11 @@ const meta = {
         },
         initialView: { control: false },
         inShell: { control: "boolean" },
+        wheelTheme: { name: "Spin to Win theme", control: "inline-radio", options: ["neon", "underwater"] },
     },
     args: { scenario: "default", inShell: true },
-    render: ({ scenario, initialView, inShell }) => (
-        <WithApi key={scenario} scenario={scenario}>
+    render: ({ scenario, initialView, inShell, wheelTheme }) => (
+        <WithApi key={`${scenario}-${wheelTheme}`} scenario={scenario} wheelTheme={wheelTheme}>
             {inShell ? <ArcadeInShell initialView={initialView} /> : <ArcadeExperience initialView={initialView} />}
         </WithApi>
     ),
@@ -94,8 +104,8 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** Starts on the Enter screen, as if the participant just clicked Rewards Arcade. */
-export const InAppShell: Story = { name: "In the app shell" };
+/** Starts on the Enter screen, as if the participant just clicked Arcade. Spin to Win uses the Underwater theme here. */
+export const InAppShell: Story = { name: "In the app shell", args: { wheelTheme: "underwater" } };
 
 /** Straight to Plinko. Play a few balls and watch the balance in the account card. */
 export const PlayPlinko: Story = { args: { initialView: { screen: "game", gameId: "plinko-01" } } };

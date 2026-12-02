@@ -46,8 +46,8 @@ const tab = "arcade-tab outline-none";
 const DefaultHowToPlay = () => (
     <ol className="flex list-decimal flex-col gap-1.5 pl-4 text-arcade-muted">
         <li>You earn tokens through your program activities.</li>
-        <li>Pick a game. Each play costs the token amount shown on the card.</li>
-        <li>Every play wins a prize. Points go straight to your balance; gear ships to you.</li>
+        <li>Pick a game. The token cost is shown on each Play button.</li>
+        <li>Every play wins a reward. Points are instantly added to your account balance; bonus rewards will be redeemable on your home page.</li>
     </ol>
 );
 
@@ -67,11 +67,8 @@ const HowToPlayDialog = ({ children, isOpen, onOpenChange }: { children?: ReactN
         <AriaModal className="w-full max-w-md outline-none">
             <AriaDialog className="outline-none">
                 {({ close }) => (
-                    <div className="flex flex-col gap-4 bg-arcade-night p-6 text-sm text-arcade-ice arcade-frame">
-                        <AriaHeading
-                            slot="title"
-                            className="font-arcade-display text-4xl leading-none font-black text-white uppercase italic arcade-text-offset"
-                        >
+                    <div className="flex flex-col gap-4 p-6 text-sm text-white/90 arcade-panel">
+                        <AriaHeading slot="title" className="font-arcade-display text-4xl leading-none font-black text-white uppercase italic">
                             How to play
                         </AriaHeading>
                         {children ?? <DefaultHowToPlay />}

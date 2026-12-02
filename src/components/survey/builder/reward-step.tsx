@@ -28,7 +28,7 @@ export interface RewardStepProps {
 const TYPES: Record<SurveyRewardType, { title: string; body: string; unit: string; defaultAmount: number }> = {
     points: { title: "Points", body: "Added to their balance", unit: "points", defaultAmount: 500 },
     sweepstakes: { title: "Sweepstakes entry", body: "Into a drawing you choose", unit: "entries", defaultAmount: 1 },
-    arcade_tokens: { title: "Arcade tokens", body: "To play in the Rewards Arcade", unit: "tokens", defaultAmount: 2 },
+    arcade_tokens: { title: "Arcade tokens", body: "To play in the Arcade", unit: "tokens", defaultAmount: 2 },
 };
 
 /** Types that show but can't be picked yet. Sweepstakes waits on the drawing and winners flow. */

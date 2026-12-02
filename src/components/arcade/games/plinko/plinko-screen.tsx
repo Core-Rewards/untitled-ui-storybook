@@ -147,38 +147,12 @@ export const PlinkoScreen = ({
         if (!isPoints) setModalQueue((q) => [...q, prize]);
     }, [settleOne, recordWin]);
 
-    const tiersCenterOut = board ? [...board.tiers].reverse() : [];
-
-    const howToPlay = (
-        <div className="flex flex-col gap-3">
-            <ol className="flex list-decimal flex-col gap-1.5 pl-4 text-arcade-muted">
-                <li>Each ball costs {game.tokenCost} token.</li>
-                <li>Press Drop ball and watch it bounce down the pegs.</li>
-                <li>Every bin is a prize. Points go straight to your balance; gear ships to you.</li>
-            </ol>
-            {board && (
-                <ul className="grid grid-cols-2 gap-x-4 gap-y-1 font-arcade-mono text-xs uppercase">
-                    {tiersCenterOut.map((t, i) => (
-                        <li key={t.tier} className="flex justify-between">
-                            <span className="text-arcade-muted">
-                                {i === 0 ? "Center" : i === tiersCenterOut.length - 1 ? "Edges" : `Ring ${i}`}
-                            </span>
-                            <span className="text-arcade-ice">
-                                {t.label} {t.caption === "PTS" ? "pts" : ""}
-                            </span>
-                        </li>
-                    ))}
-                </ul>
-            )}
-        </div>
-    );
 
     return (
         <ArcadeBackdrop variant="lobby" reducedMotion={reducedMotion}>
             <ArcadeHeader
                 back={onBack ? { label: "All games", onPress: onBack } : undefined}
                 tokenBalance={tokenBalance}
-                howToPlay={howToPlay}
                 onNavigate={onNavigate}
             />
 
@@ -190,11 +164,8 @@ export const PlinkoScreen = ({
                     </p>
                 }
                 about={game.about ?? game.description}
-                facts={[
-                    { label: "Cost", value: `${game.tokenCost} token per ball` },
-                    ...(game.topPrizeLabel ? [{ label: "Top prize", value: game.topPrizeLabel }] : []),
-                ]}
-                summary={<SessionWinnings totals={sessionWinnings} reducedMotion={reducedMotion} />}
+                rewards={game.rewards}
+                summary={(layout) => <SessionWinnings totals={sessionWinnings} layout={layout} reducedMotion={reducedMotion} />}
                 status={error ?? (tokenBalance <= 0 && inFlight === 0 ? errorCopy.INSUFFICIENT_TOKENS : undefined)}
                 statusIsError={!!error}
                 actions={

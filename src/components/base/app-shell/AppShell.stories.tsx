@@ -94,7 +94,7 @@ const PointsWonDemo = (args: Story["args"]) => {
                 <h1 className="text-display-xs font-semibold text-primary">Points won</h1>
                 <p className="max-w-xl text-md text-tertiary">
                     Pass `pointsAward` with the new `pointsBalance`. A "+N" pill flashes next to the balance, counts up, holds, then fades while the balance rolls up.
-                    The Rewards Arcade sends one award per finished play or batch of plays.
+                    The Arcade sends one award per finished play or batch of plays.
                 </p>
                 <div className="flex gap-3">
                     <Button size="md" onClick={() => win(250)}>
@@ -109,7 +109,7 @@ const PointsWonDemo = (args: Story["args"]) => {
     );
 };
 
-/** "+N" counter next to the balance when points are won (used by the Rewards Arcade). */
+/** "+N" counter next to the balance when points are won (used by the Arcade). */
 export const PointsWon: Story = {
     name: "Points won counter",
     render: (args) => <PointsWonDemo {...args} />,

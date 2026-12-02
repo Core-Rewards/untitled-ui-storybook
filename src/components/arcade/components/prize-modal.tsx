@@ -92,22 +92,22 @@ export const PrizeModal = ({ prize, onClose, title = "You won" }: PrizeModalProp
             }
         >
             <AriaDialog className="relative outline-none">
-                <div className="flex flex-col items-center gap-3 bg-[radial-gradient(ellipse_at_50%_0%,#3a0b6e_0%,var(--color-arcade-ink)_70%)] px-6 pt-9 pb-7 text-center text-arcade-ice arcade-frame">
-                    <span className="grid size-20 place-items-center rounded-full bg-arcade-acid/10 shadow-arcade-acid ring-2 ring-arcade-acid">
+                <div className="flex flex-col items-center gap-3 px-6 pt-9 pb-7 text-center text-white arcade-panel">
+                    <span className="grid size-24 place-items-center rounded-full bg-white/10 ring-1 ring-white/25">
                         {prize?.imageUrl ? (
-                            <img src={prize.imageUrl} alt="" className="size-16 rounded-full object-cover" />
+                            <img src={prize.imageUrl} alt="" className="size-20 rounded-full bg-white object-contain p-2.5 ring-4 ring-white/15" />
                         ) : (
-                            <IconPrize className="size-9 text-arcade-acid" />
+                            <IconPrize className="size-10 text-white" />
                         )}
                     </span>
                     <AriaHeading
                         slot="title"
-                        className="font-arcade-display text-5xl leading-none font-black tracking-tight text-white uppercase italic arcade-text-offset"
+                        className="font-arcade-display text-5xl leading-none font-black tracking-tight text-white uppercase italic"
                     >
                         {title}
                     </AriaHeading>
-                    <p className="font-arcade-display text-3xl leading-tight font-extrabold text-arcade-acid uppercase italic">{prize?.label}</p>
-                    {prize?.fulfillmentNote && <p className="max-w-xs text-sm text-arcade-muted">{prize.fulfillmentNote}</p>}
+                    <p className="font-arcade-display text-3xl leading-tight font-extrabold text-white/90 uppercase italic">{prize?.label}</p>
+                    {prize?.fulfillmentNote && <p className="max-w-xs text-sm text-white/65">{prize.fulfillmentNote}</p>}
                     <ArcadeButton size="md" color="acid" className="mt-3" onPress={onClose} autoFocus>
                         Keep playing
                     </ArcadeButton>

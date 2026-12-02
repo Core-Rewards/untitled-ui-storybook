@@ -33,6 +33,8 @@ const useCountUp = (target: number, animate: boolean) => {
 
 export interface SessionWinningsProps {
     totals: SessionWinningsTotals;
+    /** `stack` for the left column under the game title; `strip` for one centered row (phones and tablets). */
+    layout?: "stack" | "strip";
     reducedMotion?: boolean;
     className?: string;
 }
@@ -42,34 +44,46 @@ export interface SessionWinningsProps {
  * visit, how many plays that took, and any non-points prizes. Hidden until the
  * first play lands.
  */
-export const SessionWinnings = ({ totals, reducedMotion, className }: SessionWinningsProps) => {
+export const SessionWinnings = ({ totals, layout = "strip", reducedMotion, className }: SessionWinningsProps) => {
     const points = useCountUp(totals.points, !reducedMotion);
     if (totals.plays === 0) return null;
     const showPoints = totals.points > 0 || totals.prizes === 0;
+    const prizes = totals.prizes > 0 ? `${showPoints ? "+ " : ""}${totals.prizes} ${totals.prizes === 1 ? "prize" : "prizes"}` : null;
+    const plays = `${totals.plays} ${totals.plays === 1 ? "play" : "plays"}`;
+
+    if (layout === "stack") {
+        return (
+            <div className={cx("flex w-full max-w-72 flex-col gap-2 px-5 py-4 arcade-panel", className)}>
+                <span className="font-arcade-mono text-[11px] tracking-[0.2em] text-white/60 uppercase">Won this session</span>
+                {showPoints && (
+                    <span className="font-arcade-display text-5xl leading-none font-black text-white italic tabular-nums">
+                        {points.toLocaleString("en-US")} <span className="text-2xl text-white/70">pts</span>
+                    </span>
+                )}
+                <span className="font-arcade-mono text-[11px] tracking-[0.18em] text-white/60 uppercase">
+                    {prizes && <span className="text-white">{prizes} · </span>}
+                    {plays}
+                </span>
+            </div>
+        );
+    }
 
     return (
         <p
             className={cx(
-                "flex w-full max-w-xl flex-wrap items-baseline justify-center gap-x-3 gap-y-1 bg-arcade-night/95 px-5 py-3 font-arcade-mono text-[11px] tracking-[0.18em] uppercase arcade-frame",
+                "flex w-full max-w-xl flex-wrap items-baseline justify-center gap-x-3 gap-y-1 px-5 py-3 font-arcade-mono text-[11px] tracking-[0.18em] uppercase arcade-panel",
                 className,
             )}
         >
-            <span className="text-arcade-muted">Won this session</span>
+            <span className="text-white/60">Won this session</span>
             {/* A session of gear only reads "1 prize", not "0 pts + 1 prize". */}
             {showPoints && (
-                <span className="text-xl leading-none font-bold tracking-[0.08em] text-arcade-acid tabular-nums">
+                <span className="text-xl leading-none font-bold tracking-[0.08em] text-white tabular-nums">
                     {points.toLocaleString("en-US")} <span className="text-sm">pts</span>
                 </span>
             )}
-            {totals.prizes > 0 && (
-                <span className="text-arcade-magenta">
-                    {showPoints && "+ "}
-                    {totals.prizes} {totals.prizes === 1 ? "prize" : "prizes"}
-                </span>
-            )}
-            <span className="text-arcade-ice">
-                {totals.plays} {totals.plays === 1 ? "play" : "plays"}
-            </span>
+            {prizes && <span className="text-white">{prizes}</span>}
+            <span className="text-white/60">{plays}</span>
         </p>
     );
 };

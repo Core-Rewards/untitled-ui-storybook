@@ -1,4 +1,4 @@
-# Rewards Arcade
+# Arcade
 
 Gamified rewards for the participant site: participants earn tokens through program activities and spend them on games. Every play wins a prize (points, merchandise or other). Built on the same stack as the rest of this library: React Aria, Tailwind v4 and `cx`.
 
@@ -20,7 +20,7 @@ Gamified rewards for the participant site: participants earn tokens through prog
 
 1. **Implement `ArcadeApi`** (`api/arcade-api.ts`) against the Core Rewards endpoints, or adapt `createHttpArcadeApi()`. Wrap the participant app in `<ArcadeApiProvider api={realApi} onPointsAwarded={refreshPointsBalance}>`.
 2. **Routes:** `/arcade` → `ArcadeEnterScreen`, `/arcade/games` → `ArcadeLobbyScreen`, `/arcade/games/:gameId` → `PlinkoScreen` (see `arcade-experience.tsx` for exactly what each one gets). Without `onNavigate`, the header's Achievements and Jackpot items link to `ARCADE_ROUTES`.
-3. **Nav item:** add Rewards Arcade to the sidebar only when `status.isEnabled`, with `badge: <ArcadeNavBadge tokens={status.tokenBalance} />`.
+3. **Nav item:** add Arcade to the sidebar only when `status.isEnabled`, with `badge: <ArcadeNavBadge tokens={status.tokenBalance} />`.
 4. **Full-bleed content:** give the AppShell `contentClassName="flex min-h-full max-w-none flex-col p-0 lg:p-0 [--app-header-height:3.5rem]"` on Arcade pages.
 5. **Points won:** when a game finishes (one play, or every ball of a multi-play), the provider's `lastAward` updates. Pass it to the sidebar as `pointsAward`, with the refreshed `pointsBalance`. The account card flashes "+N", counts up and holds for 3.5 s, then fades out while the balance rolls up.
 

@@ -117,7 +117,7 @@ export const QUESTION_BANK: BankQuestion[] = [
             description: "Choose all that apply.",
             required: true,
             multiple: true,
-            options: [opt("earn", "Earning points"), opt("redeem", "Redeeming rewards"), opt("promotions", "Promotions"), opt("arcade", "Rewards arcade")],
+            options: [opt("earn", "Earning points"), opt("redeem", "Redeeming rewards"), opt("promotions", "Promotions"), opt("arcade", "Arcade")],
         },
         fr: {
             title: "Quelles fonctionnalités du programme utilisez-vous le plus?",
@@ -125,7 +125,7 @@ export const QUESTION_BANK: BankQuestion[] = [
             "option.earn": "Accumuler des points",
             "option.redeem": "Échanger des récompenses",
             "option.promotions": "Promotions",
-            "option.arcade": "Arcade Récompenses",
+            "option.arcade": "Arcade",
         },
     },
     {
