@@ -219,7 +219,7 @@ export const summarize = (q: SurveyQuestion, responses: ResultResponse[]): Quest
             return {
                 kind: "matrix",
                 answered: n,
-                columns: q.columns.map((c) => c.label),
+                columns: q.columns.map((c, i) => (c.label.trim() ? `${i + 1} · ${c.label}` : String(i + 1))),
                 rows: q.rows.map((r) => ({
                     label: r.label,
                     pcts: q.columns.map((c) => pct(values.filter((v) => (v as Record<string, string>)[r.id] === c.id).length, n)),

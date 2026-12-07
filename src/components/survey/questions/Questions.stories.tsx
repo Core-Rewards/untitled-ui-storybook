@@ -86,7 +86,7 @@ export const OpinionScaleSeven: Story = { name: "Opinion scale (1 to 7)", args: 
 /** Drag (pointer, touch or keyboard) or use the arrows. The shown order counts as the answer. */
 export const Ranking: Story = { args: { question: sampleQuestions.ranking } };
 
-/** Grid on desktop; one row at a time on phones, moving on after each pick. */
+/** Radio grid rated 1 to 5 on desktop; one row at a time on phones, moving on after each pick. */
 export const Matrix: Story = { args: { question: sampleQuestions.matrix } };
 
 /** Enter continues. */
