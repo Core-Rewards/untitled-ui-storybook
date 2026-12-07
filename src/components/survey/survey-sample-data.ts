@@ -264,9 +264,11 @@ export const sampleQuestions: Record<SurveyQuestion["type"], SurveyQuestion> = {
             { id: "support", label: "Customer support" },
         ],
         columns: [
-            { id: "1", label: "Dissatisfied" },
-            { id: "2", label: "Neutral" },
-            { id: "3", label: "Satisfied" },
+            { id: "1", label: "Very dissatisfied" },
+            { id: "2", label: "Dissatisfied" },
+            { id: "3", label: "Neutral" },
+            { id: "4", label: "Satisfied" },
+            { id: "5", label: "Very satisfied" },
         ],
     },
     short_text: {

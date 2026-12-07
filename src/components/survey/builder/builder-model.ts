@@ -63,9 +63,11 @@ const createBaseQuestion = (type: SurveyQuestionType, id: string, programName: s
                 type,
                 rows: emptyOptions(2),
                 columns: [
+                    { id: newOptionId(), label: "Very dissatisfied" },
                     { id: newOptionId(), label: "Dissatisfied" },
                     { id: newOptionId(), label: "Neutral" },
                     { id: newOptionId(), label: "Satisfied" },
+                    { id: newOptionId(), label: "Very satisfied" },
                 ],
             };
         case "short_text":
