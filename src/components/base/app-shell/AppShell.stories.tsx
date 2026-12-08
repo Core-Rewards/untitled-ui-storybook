@@ -3,6 +3,10 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { fn } from "storybook/test";
 import { LifeBuoy01, Settings01 } from "@untitledui/icons";
 import { Button } from "@/components/base/buttons/button";
+import { ShopPage } from "@/components/base/shop/shop-page";
+import type { ShopPageProps } from "@/components/base/shop/shop-page";
+import { sampleShopProducts } from "@/components/base/shop/shop-sample-data";
+import { useProgramBrand } from "@/components/themes/program-brands";
 import { AppHeader } from "./app-header";
 import { AppShell } from "./app-shell";
 import { sampleAccountMenuItems, sampleAccountName, sampleBrand, sampleHeaderActions, sampleNavItems } from "./app-shell-sample-data";
@@ -113,4 +117,34 @@ const PointsWonDemo = (args: Story["args"]) => {
 export const PointsWon: Story = {
     name: "Points won counter",
     render: (args) => <PointsWonDemo {...args} />,
+};
+
+const ShopPageDemo = ({ columns, pageSizeOptions }: Pick<ShopPageProps, "columns" | "pageSizeOptions">) => {
+    const brand = useProgramBrand();
+    const balance = 99440;
+    return (
+        <AppShell
+            sidebar={{
+                ...meta.args.sidebar,
+                brand: brand.logoSrc ? { logoSrc: brand.logoSrc, name: brand.name } : sampleBrand,
+                activeId: "shop",
+                pointsBalance: balance,
+            }}
+            header={{ actions: sampleHeaderActions.map((action) => (action.id === "cart" ? { ...action, badge: 1 } : action)) }}
+        >
+            <ShopPage products={sampleShopProducts} pointsBalance={balance} columns={columns} pageSizeOptions={pageSizeOptions} />
+        </AppShell>
+    );
+};
+
+/** Shop Rewards inside the shell: search, categories, filters and a paged product grid. Switch Brand in the toolbar for BASF. */
+export const Shop: Story = {
+    name: "Shop page",
+    render: () => <ShopPageDemo />,
+};
+
+/** Four products per row, with a View control above the grid to show 24, 48, 96 or 144 per page (24 by default). */
+export const ShopFourAcross: Story = {
+    name: "Shop page, 4 per row",
+    render: () => <ShopPageDemo columns={4} pageSizeOptions={[24, 48, 96, 144]} />,
 };
