@@ -27,16 +27,20 @@ type Story = StoryObj<typeof meta>;
 
 export const Home: Story = {};
 
-/** The home page with version A of the supplier globe: AD Rewards logo at the core, wireframe lines and glyphs. */
-export const SupplierGlobeVersionA: Story = {
-    name: "Supplier globe: Version A",
-    args: { supplierGlobeVersion: "A" },
+/** The supplier globe with the AD Rewards logo at its core. AD Rewards tiles fill in only when there are fewer than 16 suppliers. */
+export const SupplierGlobeUS: Story = {
+    name: "Supplier globe: US",
+    args: { supplierGlobeVersion: "B" },
 };
 
-/** Version B: AD Rewards logos mixed in with the supplier logos. With the full sample list it fills with suppliers alone; see SupplierShowcase for small lists. */
-export const SupplierGlobeVersionB: Story = {
-    name: "Supplier globe: Version B",
-    args: { supplierGlobeVersion: "B" },
+/** The supplier globe with the AD Rewards Canada logo at its core and on its fill tiles. */
+export const SupplierGlobeCanada: Story = {
+    name: "Supplier globe: Canada",
+    args: {
+        supplierGlobeVersion: "B",
+        supplierGlobeLogoSrc: "https://coreperformancefiles.blob.core.windows.net/coreperformancefiles/images/platform/AD_Canada/PlatformImages/ad_rewards_canada_logo.png",
+        supplierGlobeLogoName: "AD Rewards Canada",
+    },
 };
 
 /** At phone width the sidebar becomes a drawer behind the menu button. */

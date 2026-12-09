@@ -39,6 +39,10 @@ export interface AdRewardsHomePageProps {
     onSignOut?: () => void;
     /** Design version of the supplier logo globe. Defaults to B, which adds AD Rewards tiles only when there are fewer than 16 suppliers. */
     supplierGlobeVersion?: SupplierSphereVersion;
+    /** Program logo at the core of the supplier globe and on its brand tiles. Defaults to the US AD Rewards logo. */
+    supplierGlobeLogoSrc?: string;
+    /** Name shown when a brand tile on the globe is hovered. */
+    supplierGlobeLogoName?: string;
 }
 
 /**
@@ -47,7 +51,13 @@ export interface AdRewardsHomePageProps {
  * notifications drawer, the Question of the Week and the scratch-off code
  * field all work.
  */
-export const AdRewardsHomePage: FC<AdRewardsHomePageProps> = ({ now, onSignOut = () => {}, supplierGlobeVersion = "B" }) => {
+export const AdRewardsHomePage: FC<AdRewardsHomePageProps> = ({
+    now,
+    onSignOut = () => {},
+    supplierGlobeVersion = "B",
+    supplierGlobeLogoSrc = "/brand/ad_rewards_logo_lg.png",
+    supplierGlobeLogoName = "AD Rewards",
+}) => {
     const [notifications, setNotifications] = useState<AppNotification[]>(initialNotifications);
     const [isNotificationsOpen, setNotificationsOpen] = useState(false);
     const [answer, setAnswer] = useState<QuizAnswer | null>(null);
@@ -128,8 +138,9 @@ export const AdRewardsHomePage: FC<AdRewardsHomePageProps> = ({ now, onSignOut =
                         maxLogos={40}
                         speed={9}
                         sphereVersion={supplierGlobeVersion}
-                        coreLogoSrc="/brand/ad_rewards_logo_lg.png"
-                        brandTileSrc="/brand/ad_rewards_logo_lg.png"
+                        coreLogoSrc={supplierGlobeLogoSrc}
+                        brandTileSrc={supplierGlobeLogoSrc}
+                        brandTileName={supplierGlobeLogoName}
                         className="bg-transparent py-0 md:py-0 [&>div]:max-w-none [&>div]:px-0"
                     />
 

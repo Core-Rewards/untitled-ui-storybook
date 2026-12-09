@@ -23,7 +23,7 @@ const meta = {
     argTypes: {
         maxLogos: { control: { type: "range", min: 12, max: 60, step: 2 } },
         speed: { control: { type: "range", min: 2, max: 30, step: 1 } },
-        sphereVersion: { control: "inline-radio", options: ["default", "A", "B"] },
+        sphereVersion: { control: "inline-radio", options: ["default", "B"] },
         brandTileCount: { control: { type: "range", min: 0, max: 12, step: 1 } },
         coreLogoOpacity: { control: { type: "range", min: 0, max: 1, step: 0.05 } },
         globeIntensity: { control: { type: "range", min: 0, max: 1, step: 0.05 } },
@@ -62,6 +62,8 @@ export const FewerLogos: Story = {
 };
 
 const AD_REWARDS_LOGO = "/brand/ad_rewards_logo_lg.png";
+/** AD Rewards Canada (English/French), trimmed of its empty margin so it sizes like the US logo. */
+const AD_REWARDS_CANADA_LOGO = "https://coreperformancefiles.blob.core.windows.net/coreperformancefiles/images/platform/AD_Canada/PlatformImages/ad_rewards_canada_logo.png";
 
 /** Every sample supplier with a logo, so the stories below can slice off however many a participant is aligned with. */
 const withLogos = sampleSuppliers.filter((s) => s.logoSrc);
@@ -69,44 +71,16 @@ const withLogos = sampleSuppliers.filter((s) => s.logoSrc);
 /** Drag to change how many suppliers the participant is aligned with; logos grow as the count drops. */
 const alignedSuppliersControl = { name: "Aligned suppliers", control: { type: "range" as const, min: 1, max: 40, step: 1 } };
 
+// ─── US ───────────────────────────────────────────────────────────────────────
 
 /**
- * Version A: the AD Rewards logo at the core with supplier logos revolving around it, over a wireframe globe
- * with small accent glyphs. Tune the core logo opacity and the line strength from the controls.
+ * The AD Rewards logo at the core of a wireframe globe, with supplier logos revolving around it. For participants
+ * aligned with few suppliers, AD Rewards tiles fill the globe up to 16, alternating with the supplier logos: one per
+ * supplier up to 8 (8 + 8), tapering to none from 16 suppliers up. Drag "Aligned suppliers" to see the count and
+ * the logo size adjust.
  */
-export const VersionA: Story = {
-    name: "Version A: core logo + globe lines",
-    argTypes: { maxLogos: alignedSuppliersControl },
-    render: (args) => <SupplierShowcase {...args} suppliers={withLogos.slice(0, args.maxLogos)} />,
-    args: { sphereVersion: "A", coreLogoSrc: AD_REWARDS_LOGO, coreLogoOpacity: 0.9, globeIntensity: 1 },
-};
-
-/** Version A sphere on its own, larger, for judging the lines and glyphs up close. */
-export const VersionASphereOnly: Story = {
-    name: "Version A: sphere only",
-    args: { coreLogoOpacity: 0.9, globeIntensity: 1 },
-    render: (args) => (
-        <div className="mx-auto max-w-160 bg-neutral-50 p-8">
-            <SupplierSphere
-                suppliers={args.suppliers}
-                maxLogos={args.maxLogos}
-                speed={args.speed}
-                version="A"
-                coreLogoSrc={AD_REWARDS_LOGO}
-                coreLogoOpacity={args.coreLogoOpacity}
-                globeIntensity={args.globeIntensity}
-            />
-        </div>
-    ),
-};
-
-/**
- * Version B: version A for participants aligned with few suppliers. AD Rewards logos fill the globe up to 16 tiles,
- * placed so the two kinds alternate: one per supplier up to 8 (8 + 8), tapering to none from 16 suppliers up.
- * Drag "Aligned suppliers" to see the count and the logo size adjust.
- */
-export const VersionB: Story = {
-    name: "Version B: AD Rewards logos fill small lists",
+export const GlobeUS: Story = {
+    name: "US",
     argTypes: { maxLogos: alignedSuppliersControl },
     args: {
         maxLogos: 8,
@@ -119,9 +93,9 @@ export const VersionB: Story = {
     render: (args) => <SupplierShowcase {...args} suppliers={withLogos.slice(0, args.maxLogos)} />,
 };
 
-/** Version B sphere on its own, larger. */
-export const VersionBSphereOnly: Story = {
-    name: "Version B: sphere only",
+/** The US globe on its own, larger. */
+export const GlobeUSSphereOnly: Story = {
+    name: "US: sphere only",
     argTypes: { maxLogos: alignedSuppliersControl },
     args: { maxLogos: 8, coreLogoOpacity: 0.9, globeIntensity: 1 },
     render: (args) => (
@@ -141,7 +115,48 @@ export const VersionBSphereOnly: Story = {
     ),
 };
 
-/** The sphere on its own, for placing elsewhere. */
+// ─── Canada ───────────────────────────────────────────────────────────────────
+
+/** AD Rewards Canada: the bilingual Canada logo at the core and on the tiles that fill small lists. */
+export const GlobeCanada: Story = {
+    name: "Canada",
+    argTypes: { maxLogos: alignedSuppliersControl },
+    args: {
+        maxLogos: 8,
+        sphereVersion: "B",
+        coreLogoSrc: AD_REWARDS_CANADA_LOGO,
+        brandTileSrc: AD_REWARDS_CANADA_LOGO,
+        brandTileName: "AD Rewards Canada",
+        coreLogoOpacity: 0.9,
+        globeIntensity: 1,
+    },
+    render: (args) => <SupplierShowcase {...args} suppliers={withLogos.slice(0, args.maxLogos)} />,
+};
+
+/** The Canada globe on its own, larger, for judging the logo's visibility. */
+export const GlobeCanadaSphereOnly: Story = {
+    name: "Canada: sphere only",
+    argTypes: { maxLogos: alignedSuppliersControl },
+    args: { maxLogos: 8, coreLogoOpacity: 0.9, globeIntensity: 1 },
+    render: (args) => (
+        <div className="mx-auto max-w-160 bg-neutral-50 p-8">
+            <SupplierSphere
+                suppliers={withLogos.slice(0, args.maxLogos)}
+                maxLogos={args.maxLogos}
+                speed={args.speed}
+                version="B"
+                coreLogoSrc={AD_REWARDS_CANADA_LOGO}
+                brandTileSrc={AD_REWARDS_CANADA_LOGO}
+                brandTileName="AD Rewards Canada"
+                brandTileCount={args.brandTileCount}
+                coreLogoOpacity={args.coreLogoOpacity}
+                globeIntensity={args.globeIntensity}
+            />
+        </div>
+    ),
+};
+
+/** The plain sphere (supplier logos only, no globe lines or core logo), for placing elsewhere. */
 export const SphereOnly: Story = {
     render: (args) => (
         <div className="mx-auto max-w-120 p-8">

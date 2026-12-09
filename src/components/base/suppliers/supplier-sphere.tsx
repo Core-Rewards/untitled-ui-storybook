@@ -73,7 +73,7 @@ const SWAP_DEPTH = 0.3;
 /** How many queued logos to load ahead of the slots that will need them. */
 const PRELOAD_AHEAD = 4;
 /** Core logo width as a share of the sphere radius (version A). */
-const CORE_RATIO = 1.25;
+const CORE_RATIO = 1.1;
 
 /** Evenly spread points on a unit sphere (Fibonacci lattice). */
 function fibonacciSphere(count: number): [number, number, number][] {
