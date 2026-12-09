@@ -53,6 +53,8 @@ export interface SupplierShowcaseProps {
     globeIntensity?: number;
     /** Version B: brand logo on the tiles that alternate with the supplier logos. */
     brandTileSrc?: string;
+    /** Version B: name shown when a brand tile is hovered. Defaults to `AD Rewards`. */
+    brandTileName?: string;
     /** Version B: how many brand tiles. Defaults to the number of supplier logos. */
     brandTileCount?: number;
     className?: string;
@@ -78,6 +80,7 @@ export const SupplierShowcase = ({
     coreLogoOpacity,
     globeIntensity,
     brandTileSrc,
+    brandTileName,
     brandTileCount,
     className,
 }: SupplierShowcaseProps) => {
@@ -124,6 +127,7 @@ export const SupplierShowcase = ({
                         coreLogoOpacity={coreLogoOpacity}
                         globeIntensity={globeIntensity}
                         brandTileSrc={brandTileSrc}
+                        brandTileName={brandTileName}
                         brandTileCount={brandTileCount}
                         className={styles.sphere}
                     />
