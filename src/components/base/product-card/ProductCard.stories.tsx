@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { ProductCard } from './product-card'
 import type { ProductType } from './product-card'
@@ -189,4 +190,32 @@ export const WideCard: Story = {
       </div>
     ),
   ],
+}
+
+// ─── Wishlist ─────────────────────────────────────────────────────────────────
+
+const WishlistDemo = () => {
+  const [saved, setSaved] = useState<Record<string, boolean>>({ card: true })
+  const props = (key: string) => ({
+    isWishlisted: !!saved[key],
+    onWishlistChange: (on: boolean) => setSaved((s) => ({ ...s, [key]: on })),
+  })
+  return (
+    <div className="grid w-full grid-cols-1 gap-6 sm:grid-cols-3">
+      <ProductCard product={{ ...sampleProduct, id: 'plain' }} {...props('plain')} />
+      <ProductCard product={{ ...sampleProduct, id: 'card' }} variant="card" {...props('card')} />
+      <ProductCard product={{ ...sampleProduct, id: 'bleed' }} variant="card" fullBleedImage {...props('bleed')} />
+    </div>
+  )
+}
+
+/** Pass `onWishlistChange` to show a heart over the image, so a product can be saved without opening it. Shown on the plain, card and full-bleed card styles; the middle one starts saved. */
+export const Wishlist: Story = {
+  args: {
+    product: sampleProduct,
+  },
+  render: () => <WishlistDemo />,
+  parameters: {
+    layout: 'padded',
+  },
 }

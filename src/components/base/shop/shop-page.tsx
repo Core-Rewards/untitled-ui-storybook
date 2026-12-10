@@ -1,8 +1,9 @@
-import { useId, useMemo, useState } from "react";
+import { useId, useMemo, useRef, useState } from "react";
 import type { FC, ReactNode } from "react";
 import { Button as AriaButton } from "react-aria-components";
 import { ChevronDown, ChevronRight, FilterLines, Grid01, SearchLg } from "@untitledui/icons";
 import { Button } from "@/components/base/buttons/button";
+import { CloseButton } from "@/components/base/buttons/close-button";
 import { Checkbox } from "@/components/base/checkbox/checkbox";
 import { Dropdown } from "@/components/base/dropdown/dropdown";
 import { Input } from "@/components/base/input/input";
@@ -34,6 +35,10 @@ export interface ShopPageProps {
     /** Products per row at full width. Defaults to 3. */
     columns?: 3 | 4;
     defaultSort?: ShopSort;
+    /** Products already on the participant's wishlist when the page opens. */
+    defaultWishlistIds?: string[];
+    /** Called when a card's heart is toggled, so the app can save the change. */
+    onWishlistChange?: (productId: string, isWishlisted: boolean) => void;
     /** Legal line under the grid. */
     disclaimer?: ReactNode;
     className?: string;
@@ -178,6 +183,8 @@ export const ShopPage: FC<ShopPageProps> = ({
     pageSize: defaultPageSize = 18,
     pageSizeOptions,
     columns = 3,
+    defaultWishlistIds = [],
+    onWishlistChange,
     defaultSort = "newest",
     disclaimer = DEFAULT_DISCLAIMER,
     className,
@@ -193,6 +200,17 @@ export const ShopPage: FC<ShopPageProps> = ({
     const [filtersOpen, setFiltersOpen] = useState(false);
     const [page, setPage] = useState(1);
     const sortLabelId = useId();
+    const searchRef = useRef<HTMLInputElement>(null);
+    const [wishlist, setWishlist] = useState(() => new Set(defaultWishlistIds));
+    const toggleWishlist = (productId: string, on: boolean) => {
+        setWishlist((prev) => {
+            const next = new Set(prev);
+            if (on) next.add(productId);
+            else next.delete(productId);
+            return next;
+        });
+        onWishlistChange?.(productId, on);
+    };
     const [pageSize, setPageSize] = useState(pageSizeOptions?.[0] ?? defaultPageSize);
 
     // Any filter change returns to the first page.
@@ -264,14 +282,32 @@ export const ShopPage: FC<ShopPageProps> = ({
                         </Dropdown.Menu>
                     </Dropdown.Popover>
                 </Dropdown.Root>
-                <Input
-                    aria-label="Search rewards"
-                    placeholder="What can we help you find?"
-                    icon={SearchLg}
-                    value={query}
-                    onChange={update(setQuery)}
-                    className="min-w-0 sm:flex-1"
-                />
+                <div className="relative min-w-0 sm:flex-1">
+                    <Input
+                        ref={searchRef}
+                        aria-label="Search rewards"
+                        placeholder="What can we help you find?"
+                        icon={SearchLg}
+                        value={query}
+                        onChange={update(setQuery)}
+                        onKeyDown={(e) => {
+                            if (e.key === "Escape" && query) update(setQuery)("");
+                            else e.continuePropagation();
+                        }}
+                        inputClassName={cx(query && "pr-11")}
+                    />
+                    {query && (
+                        <CloseButton
+                            size="xs"
+                            label="Clear search"
+                            onPress={() => {
+                                update(setQuery)("");
+                                searchRef.current?.focus();
+                            }}
+                            className="absolute top-1/2 right-1.5 -translate-y-1/2"
+                        />
+                    )}
+                </div>
             </div>
 
             <div id="shop-results" className="flex scroll-mt-4 flex-col gap-6">
@@ -394,7 +430,13 @@ export const ShopPage: FC<ShopPageProps> = ({
                             <ul className={cx("grid grid-cols-2 gap-3 sm:gap-4", columns === 4 ? "md:grid-cols-3 xl:grid-cols-4" : "xl:grid-cols-3")}>
                                 {pageItems.map((product) => (
                                     <li key={product.id}>
-                                        <ProductCard product={product} variant="card" fullBleedImage={columns === 4} />
+                                        <ProductCard
+                                            product={product}
+                                            variant="card"
+                                            fullBleedImage={columns === 4}
+                                            isWishlisted={wishlist.has(product.id)}
+                                            onWishlistChange={(on) => toggleWishlist(product.id, on)}
+                                        />
                                     </li>
                                 ))}
                             </ul>
