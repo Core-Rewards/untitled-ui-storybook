@@ -119,6 +119,9 @@ export const PointsWon: Story = {
     render: (args) => <PointsWonDemo {...args} />,
 };
 
+/** Logged in the Actions panel when a product's heart is toggled. */
+const onWishlistChange = fn();
+
 const ShopPageDemo = ({ columns, pageSizeOptions }: Pick<ShopPageProps, "columns" | "pageSizeOptions">) => {
     const brand = useProgramBrand();
     const balance = 99440;
@@ -132,7 +135,14 @@ const ShopPageDemo = ({ columns, pageSizeOptions }: Pick<ShopPageProps, "columns
             }}
             header={{ actions: sampleHeaderActions.map((action) => (action.id === "cart" ? { ...action, badge: 1 } : action)) }}
         >
-            <ShopPage products={sampleShopProducts} pointsBalance={balance} columns={columns} pageSizeOptions={pageSizeOptions} />
+            <ShopPage
+                products={sampleShopProducts}
+                pointsBalance={balance}
+                columns={columns}
+                pageSizeOptions={pageSizeOptions}
+                defaultWishlistIds={["product-3", "product-6"]}
+                onWishlistChange={onWishlistChange}
+            />
         </AppShell>
     );
 };

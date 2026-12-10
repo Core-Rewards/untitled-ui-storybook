@@ -1,6 +1,7 @@
 import type { FC } from "react";
 import { Link } from "react-aria-components";
 import { cx, sortCx } from "@/utils/cx";
+import { WishlistButton } from "./wishlist-button";
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
@@ -36,7 +37,14 @@ export interface ProductCardProps {
     variant?: "plain" | "card";
     /** `card` only: the image fills the top of the tile edge to edge, with no inset. */
     fullBleedImage?: boolean;
-    /** Additional class names applied to the root link element. */
+    /** Whether the product is on the participant's wishlist. Used with `onWishlistChange`. */
+    isWishlisted?: boolean;
+    /**
+     * Shows a heart button over the image's top-right corner, so the product can be
+     * wishlisted from the card without opening it. Called with the new state.
+     */
+    onWishlistChange?: (isWishlisted: boolean) => void;
+    /** Additional class names applied to the root element: the link, or its wrapper when the heart is shown. */
     className?: string;
 }
 
@@ -74,6 +82,13 @@ const styles = sortCx({
         value: "text-md font-semibold sm:text-lg text-primary tabular-nums",
         unit: "text-sm text-tertiary",
     },
+    // The heart sits beside the link, not in it (a button can't be inside a link), placed over the image's corner.
+    wishlistWrapper: "relative",
+    wishlist: {
+        plain: "absolute top-2 right-2",
+        card: "absolute top-4 right-4 sm:top-5 sm:right-5",
+        bleed: "absolute top-2 right-2",
+    },
 });
 
 /** Splits "9,430 points" into its number and unit; anything else stays whole. */
@@ -94,7 +109,26 @@ const CardPoints: FC<{ points: string; className?: string }> = ({ points, classN
 
 // ── Component ─────────────────────────────────────────────────────────────────
 
-export const ProductCard: FC<ProductCardProps> = ({ product, variant = "plain", fullBleedImage = false, className }) => {
+export const ProductCard: FC<ProductCardProps> = ({ product, variant = "plain", fullBleedImage = false, isWishlisted = false, onWishlistChange, className }) => {
+    const hasWishlist = Boolean(onWishlistChange);
+    const card = <ProductCardLink product={product} variant={variant} fullBleedImage={fullBleedImage} className={hasWishlist ? undefined : className} />;
+    if (!onWishlistChange) return card;
+
+    const position = variant === "card" ? (fullBleedImage ? "bleed" : "card") : "plain";
+    return (
+        <div className={cx(styles.wishlistWrapper, variant === "card" && "h-full", className)}>
+            {card}
+            <WishlistButton isWishlisted={isWishlisted} onChange={onWishlistChange} productName={product.name} className={styles.wishlist[position]} />
+        </div>
+    );
+};
+
+const ProductCardLink: FC<Pick<ProductCardProps, "product" | "variant" | "fullBleedImage" | "className">> = ({
+    product,
+    variant = "plain",
+    fullBleedImage = false,
+    className,
+}) => {
     if (variant === "card") {
         const bleed = fullBleedImage;
         return (
