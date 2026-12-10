@@ -65,7 +65,7 @@ const styles = sortCx({
         bleedRoot:
             "group relative flex h-full flex-col overflow-hidden rounded-xl bg-primary shadow-xs outline-brand transition duration-100 ease-linear after:pointer-events-none after:absolute after:inset-0 after:rounded-xl after:ring-1 after:ring-secondary after:ring-inset hover:after:ring-primary focus-visible:outline-2 focus-visible:outline-offset-2",
         bleedImageWrapper: "relative overflow-hidden",
-        bleedImage: "aspect-square w-full bg-white object-contain object-center transition duration-200 ease-linear group-hover:opacity-75",
+        bleedImage: "aspect-square w-full bg-white object-contain object-center p-2 transition duration-200 ease-linear group-hover:opacity-75",
         bleedBody: "flex flex-1 flex-col p-3 sm:p-4",
         body: "flex flex-1 flex-col",
         name: "mt-4 line-clamp-2 text-sm font-medium text-primary",
